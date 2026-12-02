@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1F6F5C"><meta name="apple-mobile-web-app-capable" content="yes"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Resgate Café da Pausa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: uma coluna estreita, como um app de celular, centralizada no computador */
+:root{
+  --bg:#EEF1EC; --surface:#FFFFFF; --ink:#18211D; --muted:#5B675F; --line:#D5DCD5;
+  --accent:#1F6F5C; --accent-ink:#FFFFFF; --warm:#B87A10;
+  --danger:#B3261E; --danger-bg:#FBEAE8; --ok:#1E7A46; --ok-bg:#E6F4EC; --warn:#7A5000; --warn-bg:#FFF4DB;
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111714; --surface:#1A221E; --ink:#E7EEE9; --muted:#9AA89F; --line:#2C3832;
+  --accent:#4FB79A; --accent-ink:#0B1310; --warm:#E2B04A;
+  --danger:#F2948C; --danger-bg:#3A1D1B; --ok:#7FD3A1; --ok-bg:#173226; --warn:#E9C26A; --warn-bg:#33280F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111714; --surface:#1A221E; --ink:#E7EEE9; --muted:#9AA89F; --line:#2C3832;
+  --accent:#4FB79A; --accent-ink:#0B1310; --warm:#E2B04A;
+  --danger:#F2948C; --danger-bg:#3A1D1B; --ok:#7FD3A1; --ok-bg:#173226; --warn:#E9C26A; --warn-bg:#33280F; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px;-webkit-text-size-adjust:100%}
+.phone{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;padding-block:4px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px}
+.brand b{font-family:var(--f-display);font-weight:600;font-size:15px;display:block;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.steps .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bar i{height:6px;border-radius:3px;background:var(--line)}
+.bar i.on{background:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.25}
+h1{font-size:24px;font-weight:700}
+h2{font-size:20px;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted);font-size:14px}
+label{font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:80px;resize:vertical}
+.field{display:flex;flex-direction:column;gap:6px}
+.btn{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:12px;padding:14px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer;width:100%;min-height:50px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn:focus-visible,.opt:focus-visible,.link:focus-visible,.scale button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.link{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--accent);text-decoration:underline;cursor:pointer;align-self:flex-start}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:52px}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt small{color:var(--muted)}
+.msg{border-radius:10px;padding:12px 14px;font-size:15px}
+.msg.err{background:var(--danger-bg);color:var(--danger)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.info{background:var(--bg);color:var(--ink)}
+.code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:24px;font-weight:600;letter-spacing:.08em;text-align:center;padding:14px;border:1.5px dashed var(--warm);border-radius:10px;color:var(--ink)}
+.ticket{border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.ticket .top{background:var(--accent);color:var(--accent-ink);padding:12px 16px;font-family:var(--f-display);font-weight:600}
+.ticket dl{margin:0;padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.ticket dt{color:var(--muted)}
+.ticket dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:r 0.9s linear infinite;margin:8px auto}
+@keyframes r{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .5s linear}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:min(420px,calc(100% - 32px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.banner{border-left:4px solid var(--danger);background:var(--danger-bg);color:var(--danger);padding:12px 14px;border-radius:8px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.timeline li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.timeline li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none;background:var(--line)}
+.timeline li.done::before{background:var(--accent)}
+.timeline li.now{font-weight:600}
+.timeline li.now::before{background:var(--warm);box-shadow:0 0 0 4px var(--warn-bg)}
+.chip{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--muted);align-self:flex-start}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.scale.s7{grid-template-columns:repeat(7,1fr)}
+.scale button{font:inherit;font-weight:600;padding:10px 0;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;min-width:0}
+.scale button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.q:last-of-type{border-bottom:0}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;font-size:15px}
+details p{margin-top:8px;font-size:14px;color:var(--muted)}
+.test{font-size:12px;color:var(--muted);display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.wrap{overflow-x:auto}
+.wide{max-width:760px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--bg);padding:2px 6px;border-radius:6px;word-break:break-all}
+ol.how{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s}.prog i{transition:none}}
+</style>
+
+<div class="phone" id="app" aria-live="polite"></div>
+
+<script>
+/* ==========================================================
+   CONFIGURAÇÃO DO EVENTO
+   backendUrl: endereço do Google Apps Script (veja o guia).
+   Vazio = modo local: sorteio aleatório simples e dados só no aparelho.
+   ========================================================== */
+var CONFIG = {
+  backendUrl: "",
+  minutosDeJogo: 8,
+  balcao: "balcão 2",
+  codigo: "CAFE-2048",
+  protocolo: "48213"
+};
+
+var JORNADAS = ["A","B","C","D","E"];
+var CHAVE = "resgate_cafe_v1";
+var app = document.getElementById("app");
+var S = null;
+var timers = [];
+var modoFacilitador = false;
+
+function novoEstado(){
+  return {id:null,nome:"",jornada:null,teste:false,inicio:null,tela:"inicio",etapaMax:0,
+    tentativas:0,ajuda:0,preferencia:null,horario:null,frase:"",respostas:null,enviado:false,
+    fimFluxo:null,marcas:{},concluiu:false};
+}
+function salvar(){ try{ localStorage.setItem(CHAVE, JSON.stringify(S)); }catch(e){} }
+function carregar(){ try{ var t=localStorage.getItem(CHAVE); if(t) return JSON.parse(t); }catch(e){} return null; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function primeiroNome(){ return esc((S.nome||"").trim().split(/\s+/)[0]); }
+function $(sel){ return app.querySelector(sel); }
+function $$(sel){ return Array.prototype.slice.call(app.querySelectorAll(sel)); }
+function later(fn,ms){ var t=setTimeout(fn,ms); timers.push(t); return t; }
+function limparTimers(){ timers.forEach(clearTimeout); timers=[]; }
+function agora(){ return Date.now(); }
+
+/* ---------- chamadas ao backend (opcional) ---------- */
+function api(dados){
+  if(!CONFIG.backendUrl) return Promise.resolve(null);
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  if(ctrl) setTimeout(function(){ ctrl.abort(); }, 8000);
+  return fetch(CONFIG.backendUrl,{method:"POST",body:JSON.stringify(dados),signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){ return r.json(); }).catch(function(){ return null; });
+}
+
+/* ---------- moldura das telas ---------- */
+var LOGO = '<span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-ink)"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg></span>';
+function moldura(conteudo, etapa, area){
+  var topo = '<div class="brand">'+LOGO+'<div><b>Café da Pausa</b><small>'+(area||"Programa de Benefícios")+'</small></div></div>';
+  var passos = "";
+  if(etapa){
+    var nomes = ["Cadastro","Validação","Confirmação","Entrega"];
+    passos = '<div class="steps"><span class="lbl">Passo '+etapa+' de 4 · '+nomes[etapa-1]+'</span><div class="bar">';
+    for(var i=1;i<=4;i++) passos += '<i class="'+(i<=etapa?"on":"")+'"></i>';
+    passos += '</div></div>';
+  }
+  var teste = S && S.teste ? '<div class="test"><span>Modo teste · Jornada '+S.jornada+'</span><button class="link" id="pularPesquisa">Ir para a pesquisa</button><button class="link" id="reiniciarTeste">Reiniciar</button></div>' : "";
+  app.innerHTML = topo + passos + conteudo + teste;
+  var p=document.getElementById("pularPesquisa"); if(p) p.onclick=function(){ irPara("pesquisa"); };
+  var r=document.getElementById("reiniciarTeste"); if(r) r.onclick=function(){ try{localStorage.removeItem(CHAVE);}catch(e){} location.hash=""; location.reload(); };
+  window.scrollTo(0,0);
+}
+function aviso(texto){
+  var t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.textContent=texto;
+  document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 4200);
+}
+function carregando(texto, ms, depois, etapa, area){
+  limparTimers();
+  moldura('<div class="card center"><div class="spin" aria-hidden="true"></div><p>'+texto+'</p></div>', etapa, area);
+  later(depois, ms);
+}
+
+/* ---------- navegação e registro ---------- */
+var ETAPA = {};
+function irPara(id){
+  limparTimers();
+  S.tela = id;
+  var e = ETAPA[id] || 0;
+  if(e > S.etapaMax) S.etapaMax = e;
+  if(!S.marcas[id]) S.marcas[id] = agora();
+  salvar();
+  TELAS[id]();
+}
+function tentativa(){ S.tentativas++; salvar(); }
+function pediuAjuda(){ S.ajuda++; salvar(); }
+function fimDoFluxo(){ if(!S.fimFluxo){ S.fimFluxo=agora(); S.concluiu=true; salvar(); } irPara("espera"); }
+
+/* ---------- componentes reutilizados ---------- */
+function telaPreferencia(etapa, depois, area){
+  moldura('<div class="card"><h2>'+primeiroNome()+', como você prefere seu café?</h2>'+
+    '<div class="opts" role="radiogroup">'+
+    ['Com leite','Sem leite','Não tomo café (troco por chá)'].map(function(o){ return '<button class="opt" role="radio" aria-checked="false" data-v="'+o+'">'+o+'</button>'; }).join("")+
+    '</div><button class="btn" id="seguir" disabled>Continuar</button></div>', etapa, area);
+  var escolha=null;
+  $$(".opt").forEach(function(b){ b.onclick=function(){ $$(".opt").forEach(function(x){x.classList.remove("sel");x.setAttribute("aria-checked","false");}); b.classList.add("sel"); b.setAttribute("aria-checked","true"); escolha=b.getAttribute("data-v"); $("#seguir").disabled=false; }; });
+  $("#seguir").onclick=function(){ S.preferencia=escolha; salvar(); depois(); };
+}
+function telaHorarios(etapa, titulo, lista, depois, area){
+  moldura('<div class="card"><h2>'+titulo+'</h2><p class="muted">Retirada no intervalo, '+CONFIG.balcao+'.</p>'+
+    '<div class="opts" role="radiogroup">'+lista.map(function(h){ return '<button class="opt" role="radio" aria-checked="false" data-v="'+h+'"><span>'+h+'</span><small>disponível</small></button>'; }).join("")+
+    '</div><button class="btn" id="seguir" disabled>Reservar horário</button></div>', etapa, area);
+  var escolha=null;
+  $$(".opt").forEach(function(b){ b.onclick=function(){ $$(".opt").forEach(function(x){x.classList.remove("sel");x.setAttribute("aria-checked","false");}); b.classList.add("sel"); b.setAttribute("aria-checked","true"); escolha=b.getAttribute("data-v"); $("#seguir").disabled=false; }; });
+  $("#seguir").onclick=function(){ S.horario=escolha; salvar(); depois(escolha); };
+}
+function comprovante(){
+  return '<div class="ticket"><div class="top">Comprovante de resgate</div><dl>'+
+    '<dt>Nome</dt><dd>'+esc(S.nome)+'</dd><dt>Item</dt><dd>Kit Café da Pausa</dd>'+
+    '<dt>Preferência</dt><dd>'+esc(S.preferencia||"Com leite")+'</dd><dt>Código</dt><dd>'+CONFIG.codigo+'</dd>'+
+    '<dt>Retirada</dt><dd>'+esc(S.horario||"15h30")+', '+CONFIG.balcao+'</dd></dl></div>';
+}
+
+/* ==========================================================
+   TELAS
+   ========================================================== */
+var TELAS = {};
+
+/* ---------- abertura comum ---------- */
+TELAS.inicio = function(){
+  moldura('<div class="card"><span class="chip">Benefício liberado</span><h1>Você ganhou um Kit Café da Pausa</h1>'+
+    '<p>Café especial + brinde surpresa, para retirar no intervalo. São 4 passos rápidos para garantir o seu.</p>'+
+    '<div class="field"><label for="nome">Como você se chama?</label><input id="nome" autocomplete="name" maxlength="60" placeholder="Seu nome"></div>'+
+    '<button class="btn" id="comecar" disabled>Começar resgate</button></div>');
+  var inp=$("#nome"), btn=$("#comecar");
+  inp.oninput=function(){ btn.disabled = inp.value.trim().length<2; };
+  inp.onkeydown=function(e){ if(e.key==="Enter" && !btn.disabled) btn.click(); };
+  btn.onclick=function(){
+    S.nome = inp.value.trim().slice(0,60);
+    carregando("Preparando seu resgate...", 900, function(){
+      var forcada = S.jornada;
+      api({acao:"entrar",nome:S.nome,teste:S.teste,jornada:forcada}).then(function(r){
+        if(r && r.jornada && JORNADAS.indexOf(r.jornada)>=0){ S.id=r.id; S.jornada = forcada || r.jornada; }
+        else { S.id = "L"+Math.random().toString(36).slice(2,9); S.jornada = forcada || JORNADAS[Math.floor(Math.random()*5)]; }
+        S.inicio = agora(); salvar();
+        irPara(S.jornada+"1");
+      });
+    });
+  };
+};
+
+/* ---------- Jornada A: ideal ---------- */
+ETAPA.A1=1; TELAS.A1=function(){ telaPreferencia(1,function(){ aviso("Passo 1 concluído. Próximo: validar seu código (leva 10 segundos)."); irPara("A2"); }); };
+ETAPA.A2=2; TELAS.A2=function(){
+  moldura('<div class="card"><h2>Seu código de resgate</h2><div class="code">'+CONFIG.codigo+'</div>'+
+    '<p class="muted">É o mesmo código que você vai mostrar na retirada. Não precisa anotar: ele fica no seu comprovante.</p>'+
+    '<button class="btn" id="validar">Validar código</button></div>',2);
+  $("#validar").onclick=function(){ carregando("Validando seu código...",1200,function(){ aviso("Código "+CONFIG.codigo+" validado."); irPara("A3"); },2); };
+};
+ETAPA.A3=3; TELAS.A3=function(){ telaHorarios(3,"Escolha o horário de retirada",["15h15","15h30","15h45"],function(h){ aviso("Reservado para "+h+", "+CONFIG.balcao+". Se precisar mudar, é só falar no balcão."); irPara("A4"); }); };
+ETAPA.A4=4; TELAS.A4=function(){
+  moldura('<div class="card"><div class="msg ok">Tudo certo, '+primeiroNome()+'! Seu kit estará pronto às '+esc(S.horario)+'.</div>'+comprovante()+
+    '<p>Você não precisa fazer mais nada. Se algo mudar, avisaremos por aqui.</p><button class="btn" id="ok">Concluir</button></div>',4);
+  $("#ok").onclick=fimDoFluxo;
+};
+
+/* ---------- Jornada B: pequenos atritos ---------- */
+ETAPA.B1=1; TELAS.B1=function(){ telaPreferencia(1,function(){ irPara("B1b"); }); };
+ETAPA.B1b=1; TELAS.B1b=function(){
+  moldura('<div class="card"><h2>Para sua segurança, confirme seu nome completo</h2>'+
+    '<div class="field"><label for="nc">Nome e sobrenome</label><input id="nc" autocomplete="name" maxlength="80"></div><div id="m"></div>'+
+    '<button class="btn" id="seguir">Confirmar</button></div>',1);
+  $("#seguir").onclick=function(){
+    var v=$("#nc").value.trim();
+    if(v.split(/\s+/).length<2){ tentativa(); $("#m").innerHTML='<div class="msg err">Digite nome e sobrenome. Exemplo: Maria Souza.</div>'; return; }
+    aviso("Passo 1 concluído."); irPara("B2");
+  };
+};
+ETAPA.B2=2; TELAS.B2=function(){
+  var n=0;
+  moldura('<div class="card"><h2>Valide seu código</h2><p>Seu código é <b>'+CONFIG.codigo+'</b>. Digite-o abaixo para validar.</p>'+
+    '<div class="field"><label for="cod">Código</label><input id="cod" autocapitalize="characters" autocomplete="off" maxlength="20"></div><div id="m"></div>'+
+    '<button class="btn" id="validar">Validar</button></div>',2);
+  $("#validar").onclick=function(){
+    var v=$("#cod").value.toUpperCase().replace(/\s/g,""); n++; tentativa();
+    carregando("Validando...",900,function(){
+      if(n===1 || v.indexOf("2048")<0){
+        TELAS.B2.reabrir('Não reconhecemos o código. Ele tem 4 números depois do hífen (CAFE-0000). Confira e tente de novo.', v, n);
+      } else { aviso("Código validado."); irPara("B3"); }
+    },2);
+  };
+};
+TELAS.B2.reabrir=function(texto, valor, n){
+  TELAS.B2(); $("#cod").value=valor; $("#m").innerHTML='<div class="msg err">'+texto+'</div>';
+  var vNovo=$("#validar"); vNovo.onclick=function(){
+    var v=$("#cod").value.toUpperCase().replace(/\s/g,""); tentativa();
+    carregando("Validando...",900,function(){ if(v.indexOf("2048")<0){ TELAS.B2.reabrir("O código não confere. Use o código mostrado acima: "+CONFIG.codigo+".", v, n+1); } else { aviso("Código validado."); irPara("B3"); } },2);
+  };
+};
+ETAPA.B3=3; TELAS.B3=function(){ telaHorarios(3,"Escolha o horário de retirada",["15h15","15h30","15h45"],function(h){ carregando("Reservando...",1000,function(){ irPara("B3b"); },3); }); };
+ETAPA.B3b=3; TELAS.B3b=function(){
+  var alt = S.horario==="15h45" ? "16h00" : "15h45";
+  moldura('<div class="card"><div class="msg warn">O horário das '+esc(S.horario)+' acabou de esgotar.</div>'+
+    '<h2>Separamos '+alt+' para você. Pode ser?</h2><button class="btn" id="sim">Sim, pode ser</button><button class="btn sec" id="nao">Prefiro outro horário</button></div>',3);
+  $("#sim").onclick=function(){ S.horario=alt; salvar(); aviso("Reservado para "+alt+"."); irPara("B4"); };
+  $("#nao").onclick=function(){ tentativa(); telaHorarios(3,"Horários disponíveis",["16h00","16h15"],function(h){ aviso("Reservado para "+h+"."); irPara("B4"); }); };
+};
+ETAPA.B4=4; TELAS.B4=function(){
+  moldura('<div class="card"><h2>Gerando seu comprovante</h2><p class="muted">Leva cerca de 20 segundos. Pode deixar esta tela aberta.</p><div class="prog"><i id="pb"></i></div></div>',4);
+  var t0=agora(), tot=20000;
+  (function tick(){ var p=Math.min(1,(agora()-t0)/tot); var el=$("#pb"); if(el) el.style.width=(p*100)+"%"; if(p<1) later(tick,500); else TELAS.B4fim(); })();
+};
+TELAS.B4fim=function(){
+  moldura('<div class="card"><div class="msg ok">Pronto, '+primeiroNome()+'! Seu kit estará pronto às '+esc(S.horario)+'.</div>'+comprovante()+'<button class="btn" id="ok">Concluir</button></div>',4);
+  $("#ok").onclick=fimDoFluxo;
+};
+
+/* ---------- Jornada C: muitos atritos, com resolução ---------- */
+ETAPA.C1=1; TELAS.C1=function(){ telaPreferencia(1,function(){ aviso("Passo 1 concluído."); irPara("C2"); }); };
+ETAPA.C2=2; TELAS.C2=function(){
+  moldura('<div class="card"><h2>Validação do benefício</h2><p>Informe o código de benefício enviado por e-mail.</p>'+
+    '<div class="field"><label for="cod">Código de benefício</label><input id="cod" autocomplete="off" maxlength="30"></div>'+
+    '<button class="link" id="onde">Onde encontro meu código?</button><div id="ajudaTxt"></div><div id="m"></div>'+
+    '<button class="btn" id="validar">Validar</button></div>',2);
+  $("#onde").onclick=function(){ pediuAjuda(); $("#ajudaTxt").innerHTML='<div class="msg info">O código é o voucher recebido no momento da inscrição.</div>'; };
+  $("#validar").onclick=function(){
+    tentativa(); var n=(S.c2n||0)+1; S.c2n=n; salvar();
+    carregando("Validando...",1500,function(){
+      if(n<2){ TELAS.C2(); $("#m").innerHTML='<div class="msg err">Código de benefício inválido. Verifique e tente novamente.</div>'; }
+      else carregando("Não foi possível validar. Transferindo sua solicitação...",2800,function(){ irPara("C2b"); },2);
+    },2);
+  };
+};
+ETAPA.C2b=2; TELAS.C2b=function(){
+  moldura('<div class="card"><span class="chip">Equipe de Benefícios</span><h2>Olá! Recebemos sua solicitação</h2>'+
+    '<p>Ela foi transferida pelo atendimento. Para darmos continuidade, informe novamente seu nome e sua preferência de café.</p>'+
+    '<div class="field"><label for="n2">Nome completo</label><input id="n2" autocomplete="name" maxlength="80"></div>'+
+    '<div class="field"><label for="p2">Preferência</label><select id="p2"><option value="">Selecione</option><option>Com leite</option><option>Sem leite</option><option>Não tomo café (troco por chá)</option></select></div>'+
+    '<div id="m"></div><button class="btn" id="enviar">Enviar</button></div>',2,"Equipe de Benefícios");
+  $("#enviar").onclick=function(){
+    if($("#n2").value.trim().length<2 || !$("#p2").value){ tentativa(); $("#m").innerHTML='<div class="msg err">Preencha todos os campos.</div>'; return; }
+    S.preferencia=$("#p2").value; salvar();
+    carregando("Validando seu benefício...",2200,function(){ aviso("Benefício validado."); irPara("C3"); },2,"Equipe de Benefícios");
+  };
+};
+ETAPA.C3=3; TELAS.C3=function(){ telaHorarios(3,"Escolha o horário de retirada",["15h15","15h30","15h45"],function(){ irPara("C3b"); }); };
+ETAPA.C3b=3; TELAS.C3b=function(){
+  moldura('<div class="card"><div class="msg ok">Retirada confirmada para '+esc(S.horario)+', '+CONFIG.balcao+'.</div>'+
+    '<div id="ban"></div><button class="btn" id="seguir">Continuar</button></div>',3);
+  function mostrar(){
+    if($("#ban").innerHTML) return;
+    $("#ban").innerHTML='<div class="banner"><b>Aviso da equipe de retirada</b><span>Sua retirada ainda está pendente de validação. Regularize para não perder o benefício.</span><button class="btn" id="rev">Validar novamente</button></div>';
+    $("#rev").onclick=function(){ irPara("C3c"); };
+  }
+  later(mostrar,4000);
+  $("#seguir").onclick=function(){ tentativa(); mostrar(); aviso("Não é possível continuar: retirada pendente."); };
+};
+ETAPA.C3c=3; TELAS.C3c=function(){
+  moldura('<div class="card"><span class="chip">Equipe de Retirada</span><h2>Não localizamos as informações enviadas anteriormente</h2>'+
+    '<p>Informe novamente o horário escolhido e sua preferência.</p>'+
+    '<div class="field"><label for="h3">Horário</label><select id="h3"><option value="">Selecione</option><option>15h15</option><option>15h30</option><option>15h45</option></select></div>'+
+    '<div class="field"><label for="p3">Preferência</label><select id="p3"><option value="">Selecione</option><option>Com leite</option><option>Sem leite</option><option>Não tomo café (troco por chá)</option></select></div>'+
+    '<div id="m"></div><button class="btn" id="enviar">Enviar</button></div>',3,"Equipe de Retirada");
+  $("#enviar").onclick=function(){
+    if(!$("#h3").value || !$("#p3").value){ tentativa(); $("#m").innerHTML='<div class="msg err">Preencha todos os campos.</div>'; return; }
+    S.horario=$("#h3").value; S.preferencia=$("#p3").value; salvar();
+    carregando("Verificando com a equipe de retirada...",3500,function(){ irPara("C4"); },3,"Equipe de Retirada");
+  };
+};
+ETAPA.C4=4; TELAS.C4=function(){
+  moldura('<div class="card"><h2>'+primeiroNome()+', pedimos desculpas</h2>'+
+    '<p>Duas equipes não estavam com a mesma informação, e você recebeu mensagens contraditórias. Já resolvemos.</p>'+
+    '<div class="msg ok">Seu kit está garantido: '+esc(S.horario)+', '+CONFIG.balcao+'.</div>'+comprovante()+
+    '<p>Você não precisa fazer mais nada.</p><button class="btn" id="ok">Concluir</button></div>',4);
+  $("#ok").onclick=fimDoFluxo;
+};
+
+/* ---------- Jornada D: presa no SLA ---------- */
+ETAPA.D1=1; TELAS.D1=function(){ telaPreferencia(1,function(){ aviso("Passo 1 concluído."); irPara("D2"); }); };
+ETAPA.D2=2; TELAS.D2=function(){
+  moldura('<div class="card"><h2>Seu código de resgate</h2><div class="code">'+CONFIG.codigo+'</div><button class="btn" id="validar">Validar código</button></div>',2);
+  $("#validar").onclick=function(){ carregando("Validando...",1300,function(){ irPara("D2b"); },2); };
+};
+ETAPA.D2b=2; TELAS.D2b=function(){
+  moldura('<div class="card"><div class="msg ok">Validação concluída.</div><p>Seu resgate será processado pela equipe responsável.</p><button class="btn" id="seguir">Continuar</button></div>',2);
+  $("#seguir").onclick=function(){ irPara("D3"); };
+};
+ETAPA.D3=3; TELAS.D3=function(){ telaHorarios(3,"Escolha o horário de retirada",["15h15","15h30","15h45"],function(){ carregando("Confirmando sua retirada...",4500,function(){ irPara("D3b"); },3); }); };
+ETAPA.D3b=3; TELAS.D3b=function(){
+  var n=S.d3n||0;
+  var texto = n===0 ? "Não foi possível confirmar sua retirada. Protocolo #"+CONFIG.protocolo+" aberto." : "Já existe uma solicitação em andamento para este cadastro.";
+  moldura('<div class="card"><div class="msg err">'+texto+'</div><button class="btn" id="tentar">Tentar novamente</button>'+
+    (n>=1?'<button class="btn sec" id="atend">Falar com o atendimento</button>':'')+'</div>',3);
+  $("#tentar").onclick=function(){ tentativa(); S.d3n=n+1; salvar(); carregando("Confirmando sua retirada...",3000,function(){ TELAS.D3b(); },3); };
+  var a=$("#atend"); if(a) a.onclick=function(){ pediuAjuda(); carregando("Conectando ao atendimento...",2500,function(){ irPara("D4"); },3); };
+};
+ETAPA.D4=4; TELAS.D4=function(){
+  if(!S.slaInicio){ S.slaInicio=agora(); salvar(); }
+  var etapas=["Solicitação registrada","Em análise","Encaminhado","Aguardando área responsável"];
+  function desenhar(){
+    var min=Math.floor((agora()-S.slaInicio)/60000);
+    var atual=Math.min(etapas.length-1, min+1);
+    var lista=etapas.map(function(e,i){ return '<li class="'+(i<atual?"done":(i===atual?"now":""))+'">'+e+'</li>'; }).join("");
+    var t=$("#tl"); if(t) t.innerHTML=lista;
+    var u=$("#upd"); if(u) u.textContent = "Última atualização: há "+((agora()-S.slaInicio)%60000<5000?"poucos segundos":Math.floor(((agora()-S.slaInicio)%60000)/1000)+" segundos");
+  }
+  moldura('<div class="card"><span class="chip">Protocolo #'+CONFIG.protocolo+'</span><h2>Sua solicitação foi registrada com sucesso</h2>'+
+    '<p>Prazo de atendimento: até 48 horas úteis. Aguarde o contato da equipe responsável.</p>'+
+    '<ul class="timeline" id="tl"></ul><p class="muted" id="upd"></p>'+
+    '<button class="btn sec" id="atual">Atualizar status</button>'+
+    '<div class="field"><label for="msgsla">Enviar mensagem para o atendimento</label><textarea id="msgsla" maxlength="300" placeholder="Escreva sua mensagem"></textarea></div>'+
+    '<div id="m"></div><button class="btn" id="enviar">Enviar mensagem</button></div>',4,"Atendimento");
+  desenhar();
+  (function loop(){ desenhar(); later(loop,5000); })();
+  $("#atual").onclick=function(){ tentativa(); var b=$("#atual"); b.disabled=true; b.textContent="Atualizando...";
+    setTimeout(function(){ b.disabled=false; b.textContent="Atualizar status"; aviso("Sua solicitação está em andamento. Não é necessário abrir um novo chamado."); },2000); };
+  $("#enviar").onclick=function(){ if(!$("#msgsla").value.trim()) return; pediuAjuda(); $("#msgsla").value="";
+    $("#m").innerHTML='<div class="msg info">Mensagem recebida. Ela será anexada ao protocolo #'+CONFIG.protocolo+'.</div>'; };
+};
+
+/* ---------- Jornada E: quase não começa ---------- */
+ETAPA.E1=1; TELAS.E1=function(){
+  var n=S.e1n||0;
+  var liberaRecuperar = n>=3 || (agora()-S.inicio)>210000;
+  var erro = n===0 ? "" : (n<3 ? '<div class="msg err">Verifique os dados informados.</div>' : '<div class="msg err">Já existe um cadastro com esses dados. Acesse pela opção Recuperar acesso.</div>');
+  moldura('<div class="card"><h2>Identificação</h2><p>Para continuar, informe seu ID de participante.</p>'+
+    '<div class="field"><label for="idp">ID de participante</label><input id="idp" autocomplete="off" maxlength="30"></div>'+erro+
+    '<button class="btn" id="seguir">Continuar</button><button class="link" id="ajuda">Ajuda</button>'+
+    (liberaRecuperar?'<button class="link" id="rec">Recuperar acesso</button>':'')+'</div>',1);
+  $("#seguir").onclick=function(){ tentativa(); S.e1n=n+1; salvar(); carregando("Verificando...",1400,function(){ TELAS.E1(); },1); };
+  $("#ajuda").onclick=function(){ pediuAjuda(); irPara("Eajuda"); };
+  var r=$("#rec"); if(r) r.onclick=function(){ irPara("Erec"); };
+  if(!liberaRecuperar) later(function(){ TELAS.E1(); }, Math.max(1000, 210000-(agora()-S.inicio)));
+};
+ETAPA.Eajuda=1; TELAS.Eajuda=function(){
+  var faq=[["Como altero minha senha?","Acesse Minha conta > Segurança > Alterar senha."],
+    ["Posso trocar o brinde?","Os brindes não podem ser trocados por outros itens ou valores."],
+    ["Qual o horário de funcionamento?","Nosso atendimento funciona em dias úteis, das 8h às 18h."],
+    ["Como cancelo meu cadastro?","Entre em contato pelos canais oficiais informados no regulamento."]];
+  moldura('<div class="card"><h2>Perguntas frequentes</h2>'+faq.map(function(f){ return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'; }).join("")+
+    '<p class="muted">Não encontrou sua dúvida? Consulte as perguntas frequentes.</p><button class="btn sec" id="voltar">Voltar</button></div>',1,"Central de Ajuda");
+  $("#voltar").onclick=function(){ irPara("E1"); };
+};
+ETAPA.Erec=1; TELAS.Erec=function(){
+  moldura('<div class="card"><h2>Recuperar acesso</h2><p>Informe seu nome completo e o e-mail cadastrado.</p>'+
+    '<div class="field"><label for="rn">Nome completo</label><input id="rn" autocomplete="name" maxlength="80"></div>'+
+    '<div class="field"><label for="re">E-mail cadastrado</label><input id="re" type="email" autocomplete="email" maxlength="80"></div>'+
+    '<div id="m"></div><button class="btn" id="enviar">Enviar</button></div>',1);
+  $("#enviar").onclick=function(){
+    if($("#rn").value.trim().length<2 || !/.+@.+\..+/.test($("#re").value)){ tentativa(); $("#m").innerHTML='<div class="msg err">Verifique os dados informados.</div>'; return; }
+    carregando("Enviando solicitação...",4000,function(){ irPara("Erec2"); },1);
+  };
+};
+ETAPA.Erec2=1; TELAS.Erec2=function(){
+  if(!S.recInicio){ S.recInicio=agora(); salvar(); }
+  var total=120000;
+  moldura('<div class="card"><div class="msg info">Solicitação recebida. Em até 2 minutos você receberá um link de acesso.</div>'+
+    '<p class="center" style="font-size:28px;font-weight:600;font-variant-numeric:tabular-nums" id="cd">2:00</p><button class="btn" id="seguir" disabled>Já recebi o link</button></div>',1);
+  (function tick(){
+    var rest=total-(agora()-S.recInicio);
+    if(rest<=0){ irPara("Erec3"); return; }
+    var s=Math.ceil(rest/1000); $("#cd").textContent=Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); later(tick,1000);
+  })();
+};
+ETAPA.Erec3=1; TELAS.Erec3=function(){
+  moldura('<div class="card"><div class="msg ok">Acesso recuperado.</div><p>Você receberá o código de validação em instantes.</p><button class="btn" id="seguir">Continuar</button></div>',1);
+  $("#seguir").onclick=function(){ irPara("E2"); };
+};
+ETAPA.E2=2; TELAS.E2=function(msg){
+  moldura('<div class="card"><h2>Validação</h2><p>Informe o código de validação enviado para você.</p>'+
+    '<div class="field"><label for="cv">Código de validação</label><input id="cv" autocomplete="one-time-code" maxlength="20"></div>'+
+    (msg?'<div class="msg err">'+msg+'</div>':'')+'<button class="btn" id="validar">Validar</button><button class="link" id="reenv">Reenviar código</button></div>',2);
+  $("#validar").onclick=function(){ tentativa(); carregando("Validando...",1800,function(){ TELAS.E2("Código expirado. Solicite um novo código."); },2); };
+  $("#reenv").onclick=function(){ pediuAjuda(); aviso("Aguarde até 15 minutos antes de solicitar novamente."); };
+};
+
+/* ---------- espera comum (quem conclui antes do tempo) ---------- */
+TELAS.espera=function(){
+  moldura('<div class="card"><h2>Seu kit está sendo preparado</h2><div class="prog"><i id="pb"></i></div>'+
+    '<p class="muted">Aguarde nesta tela. Por favor, ainda não comente sua experiência com os colegas.</p>'+
+    '<div class="field"><label for="fr">Enquanto isso: como foi, em uma frase?</label><textarea id="fr" maxlength="200"></textarea></div>'+
+    '<div id="m"></div><button class="btn sec" id="salvarFrase">Enviar frase</button></div>');
+  $("#fr").value=S.frase||"";
+  $("#salvarFrase").onclick=function(){ S.frase=$("#fr").value.trim(); salvar(); $("#m").innerHTML='<div class="msg ok">Obrigado! Aguarde as instruções do facilitador.</div>'; };
+  (function tick(){ var el=$("#pb"); if(!el) return; var tot=CONFIG.minutosDeJogo*60000; var ini=S.fimFluxo||S.inicio;
+    var p=Math.min(1,(agora()-ini)/Math.max(1,(S.inicio+tot)-ini)); el.style.width=(p*100)+"%"; later(tick,1000); })();
+};
+
+/* ---------- pesquisa final ---------- */
+TELAS.pesquisa=function(){
+  var R={sat:null,esf:null,prox:null,tent:null};
+  function escala(id,de,ate,cls){ var h='<div class="scale '+(cls||"")+'" id="'+id+'" role="radiogroup">'; for(var i=de;i<=ate;i++) h+='<button role="radio" aria-checked="false" data-v="'+i+'">'+i+'</button>'; return h+'</div>'; }
+  function opcoes(id,lista){ return '<div class="opts" id="'+id+'" role="radiogroup">'+lista.map(function(o){ return '<button class="opt" role="radio" aria-checked="false" data-v="'+o+'">'+o+'</button>'; }).join("")+'</div>'; }
+  moldura('<div class="card"><span class="chip">Tempo encerrado</span><h2>Antes de terminar: 4 perguntas rápidas</h2>'+
+    '<div class="q"><label>1. De 0 a 10, como você avalia sua experiência para resgatar o kit?</label>'+escala("sat",0,10)+'<div class="ends"><span>Péssima</span><span>Excelente</span></div></div>'+
+    '<div class="q"><label>2. Quanto esforço você precisou fazer?</label>'+escala("esf",1,7,"s7")+'<div class="ends"><span>Muito baixo</span><span>Muito alto</span></div></div>'+
+    '<div class="q"><label>3. Você sabe qual é o próximo passo para receber o kit?</label>'+opcoes("prox",["Sim","Não","Não tenho certeza"])+'</div>'+
+    '<div class="q"><label>4. Se fosse uma empresa real, você tentaria de novo ou procuraria outra opção?</label>'+opcoes("tent",["Tentaria de novo","Procuraria outra opção"])+'</div>'+
+    '<div class="q"><label for="pal">Em uma palavra, como você se sentiu? (opcional)</label><input id="pal" maxlength="30"></div>'+
+    '<button class="btn" id="enviar" disabled>Enviar respostas</button></div>');
+  function ligar(id,chave){ $$("#"+id+" [data-v]").forEach(function(b){ b.onclick=function(){ $$("#"+id+" [data-v]").forEach(function(x){x.classList.remove("sel");x.setAttribute("aria-checked","false");}); b.classList.add("sel"); b.setAttribute("aria-checked","true"); R[chave]=b.getAttribute("data-v"); $("#enviar").disabled = !(R.sat!=null&&R.esf!=null&&R.prox&&R.tent); }; }); }
+  ligar("sat","sat"); ligar("esf","esf"); ligar("prox","prox"); ligar("tent","tent");
+  $("#enviar").onclick=function(){
+    S.respostas={satisfacao:+R.sat,esforco:+R.esf,sabe_proximo:R.prox,tentaria:R.tent,palavra:$("#pal").value.trim().slice(0,30)};
+    salvar(); enviarResultado(); irPara("fim");
+  };
+};
+function enviarResultado(){
+  if(S.enviado) return;
+  var dados={acao:"concluir",id:S.id,nome:S.nome,jornada:S.jornada,teste:S.teste,inicio:S.inicio,
+    segundos:Math.round(((S.fimFluxo||agora())-S.inicio)/1000),etapa_max:S.etapaMax,concluiu:S.concluiu,
+    tentativas:S.tentativas,ajuda:S.ajuda,frase:S.frase,respostas:S.respostas};
+  api(dados).then(function(r){ if(r && r.ok){ S.enviado=true; salvar(); } });
+}
+TELAS.fim=function(){
+  moldura('<div class="card center"><h1>Obrigado, '+primeiroNome()+'!</h1><p>Suas respostas foram registradas.</p><p class="muted">Aguarde o facilitador: a conversa vai começar.</p></div>');
+};
+
+/* ==========================================================
+   ÁREA DO FACILITADOR  (abrir com #facilitador no fim do link)
+   ========================================================== */
+function telaFacilitador(){
+  app.classList.add("wide");
+  var conectado=!!CONFIG.backendUrl;
+  app.innerHTML='<div class="brand">'+LOGO+'<div><b>Café da Pausa</b><small>Área do facilitador</small></div></div>'+
+   '<div class="card"><h2>Painel da revelação</h2>'+
+   (conectado?'<p class="muted">Dados do evento, sem nomes e sem as sessões de teste.</p><div class="wrap" id="painel"><p class="muted">Carregando...</p></div><button class="btn sec" id="atualizar">Atualizar painel</button>'
+             :'<div class="msg warn">Modo local: o jogo funciona, mas o sorteio é aleatório simples e as respostas ficam só no aparelho de cada pessoa. Para ter 14 pessoas por jornada e este painel, conecte a planilha (passo 2 abaixo).</div>')+
+   '</div>'+
+   '<div class="card"><h2>Testar cada jornada</h2><p class="muted">Abre a jornada escolhida neste aparelho, em modo teste (não conta no painel).</p><div class="opts" id="testes">'+
+   JORNADAS.map(function(j){ var d={A:"Ideal",B:"Pequenos atritos",C:"Muitos atritos, com resolução",D:"Presa no SLA",E:"Quase não começa"}[j]; return '<button class="opt" data-j="'+j+'"><span>Jornada '+j+'</span><small>'+d+'</small></button>'; }).join("")+
+   '</div></div>'+
+   '<div class="card"><h2>Como colocar no ar</h2><ol class="how">'+
+   '<li>Publique este arquivo em um endereço público (Netlify Drop, GitHub Pages ou Google Sites). É esse endereço que vira o QR Code.</li>'+
+   '<li>Opcional, recomendado: crie a planilha com o script <code>backend-planilha.gs</code> e cole o endereço dele em <code>backendUrl</code>, no início do arquivo.</li>'+
+   '<li>Antes do evento, rode a função <code>zerarEvento</code> na planilha para apagar os testes.</li>'+
+   '<li>Gere o QR Code do endereço e projete. No online, envie o mesmo link no chat.</li>'+
+   '<li>Durante o jogo, abra esta área no notebook do facilitador (endereço + <code>#facilitador</code>).</li></ol>'+
+   '<p class="muted">Tempo de jogo configurado: '+CONFIG.minutosDeJogo+' minutos, contados a partir do momento em que cada pessoa digita o nome.</p></div>';
+  $$("#testes [data-j]").forEach(function(b){ b.onclick=function(){
+    modoFacilitador=false; S=novoEstado(); S.teste=true; S.jornada=b.getAttribute("data-j"); salvar();
+    app.classList.remove("wide"); location.hash="teste"; TELAS.inicio(); }; });
+  if(conectado){ var at=document.getElementById("atualizar"); at.onclick=carregarPainel; carregarPainel(); }
+}
+function carregarPainel(){
+  var alvo=document.getElementById("painel");
+  api({acao:"resumo"}).then(function(r){
+    if(!r || !r.jornadas){ alvo.innerHTML='<div class="msg err">Não foi possível ler a planilha. Confira o endereço em backendUrl e se o script foi implantado com acesso para "Qualquer pessoa".</div>'; return; }
+    var pct=function(v){ return v==null?"–":Math.round(v*100)+"%"; }, num=function(v,d){ return v==null?"–":v.toFixed(d); };
+    var linhas=JORNADAS.map(function(j){ var x=r.jornadas[j]||{}; return '<tr><td>'+j+'</td><td>'+(x.entraram||0)+'</td><td>'+(x.responderam||0)+'</td><td>'+num(x.satisfacao,1)+'</td><td>'+num(x.esforco,1)+'</td><td>'+pct(x.sabe_proximo)+'</td><td>'+pct(x.tentaria)+'</td><td>'+pct(x.concluiu)+'</td><td>'+num(x.tentativas,1)+'</td></tr>'; }).join("");
+    alvo.innerHTML='<table><thead><tr><th>Jornada</th><th>Entraram</th><th>Responderam</th><th>Satisfação (0–10)</th><th>Esforço (1–7)</th><th>Sabe o próximo passo</th><th>Tentaria de novo</th><th>Concluiu</th><th>Tentativas</th></tr></thead><tbody>'+linhas+'</tbody></table>';
+    var pal=document.createElement("p"); pal.className="muted"; pal.style.marginTop="10px";
+    pal.textContent="Palavras mais citadas: "+JORNADAS.map(function(j){ var x=r.jornadas[j]||{}; return j+": "+((x.palavras||[]).join(", ")||"–"); }).join(" · ");
+    alvo.appendChild(pal);
+  });
+}
+
+/* ==========================================================
+   RELÓGIO COMUM E INÍCIO
+   ========================================================== */
+setInterval(function(){
+  if(modoFacilitador || !S || !S.inicio || S.tela==="pesquisa" || S.tela==="fim") return;
+  if(agora()-S.inicio >= CONFIG.minutosDeJogo*60000){ if(!S.fimFluxo){ S.fimFluxo=agora(); } irPara("pesquisa"); }
+},1000);
+setInterval(function(){ if(S && S.respostas && !S.enviado) enviarResultado(); },15000);
+
+window.addEventListener("hashchange",function(){
+  var h=(location.hash||"").replace("#","");
+  if(h==="facilitador" || h==="reiniciar"){ limparTimers(); app.classList.remove("wide"); iniciar(); }
+});
+function iniciar(){
+  var h=(location.hash||"").replace("#","");
+  if(h==="facilitador"){ modoFacilitador=true; S=carregar()||novoEstado(); telaFacilitador(); return; }
+  if(h==="reiniciar"){ try{localStorage.removeItem(CHAVE);}catch(e){} location.hash=""; }
+  S=carregar()||novoEstado();
+  if(S.tela==="inicio" || !S.jornada || !S.inicio){ var j=S.teste?S.jornada:null, t=S.teste; S=novoEstado(); S.jornada=j; S.teste=t; TELAS.inicio(); return; }
+  if(S.respostas && !S.enviado) enviarResultado();
+  var tela=TELAS[S.tela]?S.tela:(S.jornada+"1");
+  if(S.tela!=="pesquisa" && S.tela!=="fim" && agora()-S.inicio>=CONFIG.minutosDeJogo*60000) tela="pesquisa";
+  irPara(tela);
+}
+iniciar();
+</script>
+
+</body></html>
