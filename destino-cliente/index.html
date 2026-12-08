@@ -822,7 +822,7 @@ TELAS.abertura = function(){
   moldura('<div class="ceu" aria-hidden="false"><span class="nuvem n1"></span><span class="nuvem n2"></span><span class="nuvem n3"></span><span class="nuvem n4"></span>'+
     '<div class="aviao">'+aviaoSVG()+'</div></div>'+titulo()+
     '<div class="card"><span class="chip">Voo DSC27 · Portão Cliente</span><h1>Retire sua bagagem e ganhe um número da sorte</h1>'+
-    '<p>Você acabou de pousar, mas sua mala não apareceu na esteira. Viva a jornada pelo ângulo do cliente: passe pelos balcões do aeroporto, carimbe os 4 selos do passaporte e resgate sua bagagem.</p>'+
+    '<p>Você acabou de pousar, mas sua mala não apareceu na esteira. Passe pelos balcões do aeroporto, carimbe os 4 selos do passaporte e resgate sua bagagem.</p>'+
     '<div class="passos">'+NOMES_ETAPA.map(function(n,i){ return '<div><i>'+ICONES_ETAPA[i]+'</i>'+n+'</div>'; }).join("")+'</div>'+
     '<button class="btn ouro" id="embarcar">✈️ Embarcar</button><p class="dica">🔊 Aumente o volume: o jogo tem trilha sonora.</p></div>');
   $("#embarcar").onclick=function(){ Som.tocar("decolagem"); S.tela="inicio"; salvar(); TELAS.inicio(); };
