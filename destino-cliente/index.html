@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091B33"><meta name="apple-mobile-web-app-capable" content="yes"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Destino: Cliente · O resgate da bagagem</title>
+<meta name="claude:search" content="Jogo para celular em que o jogador vive uma jornada de atendimento para recuperar uma mala extraviada no aeroporto. Abre com um avião animado puxando uma faixa, tem trilha sonora gerada no navegador, avatares de viajantes e um mapa de balcões. Ao final, gera um número da sorte para sorteio.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* ==========================================================
+   VISUAL: terminal de aeroporto visto de cima, estilo jogo
+   Paleta do Kickoff DSC 2027: marinho, azul, ciano e laranja
+   ========================================================== */
+:root{
+  --bg:#F4F8FB; --surface:#FFFFFF; --ink:#0F1F33; --muted:#4F6276; --line:#D8E7F0;
+  --accent:#0070C0; --accent-ink:#FFFFFF; --accent-dark:#00508A; --warm:#F4A03F; --ciano:#24C1D3; --navy:#091B33;
+  --danger:#B3261E; --danger-bg:#FBEAE8; --ok:#1E7A46; --ok-bg:#E6F4EC; --warn:#7A5000; --warn-bg:#FFF4DB;
+  --floor:#E6EDF4; --floor2:#DAE3EC;
+  --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:16px; color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--navy);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;overflow:hidden}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.2}
+h1{font-size:26px;font-weight:700}
+h2{font-size:21px;font-weight:600}
+p{margin:0}
+
+/* ---------- botão de som ---------- */
+#som{position:fixed;z-index:500;top:calc(10px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));width:42px;height:42px;border-radius:50%;border:2.5px solid #fff;background:rgba(9,27,51,.72);color:#fff;font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#som.off{opacity:.75}
+
+/* ---------- jogo: HUD + mapa ---------- */
+#jogo{position:relative;z-index:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#17406B 0%,#091B33 70%)}
+#hud{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) calc(60px + env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));color:#fff;max-width:580px;width:100%;margin:0 auto}
+.eu{display:flex;align-items:center;gap:8px;min-width:0}
+.eu .rosto{width:42px;height:42px;border-radius:50%;background:#EFF6FA;border:3px solid var(--warm);overflow:hidden;flex:none;display:grid;place-items:end center}
+.eu .rosto svg{width:46px;height:auto;margin-bottom:-14px}
+.eu b{font-family:var(--f-display);font-weight:600;font-size:17px;display:block;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.eu small{font-size:10.5px;opacity:.8;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.selos{display:flex;gap:5px;flex:none}
+.selo{width:34px;height:34px;border-radius:50%;border:2.5px dashed rgba(255,255,255,.45);display:grid;place-items:center;font-size:16px;position:relative;filter:grayscale(1);opacity:.6}
+.selo.on{border:2.5px solid #fff;background:var(--warm);filter:none;opacity:1;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.selo.on::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#2FBF71;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid var(--navy)}
+#cena{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px))}
+#mapa{position:relative;width:min(100%,480px,calc((100vh - 76px) * .7));width:min(100%,480px,calc((100dvh - 76px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .7));aspect-ratio:.7;border-radius:22px;overflow:hidden;container-type:inline-size;
+  background-color:var(--floor);background-image:linear-gradient(45deg,var(--floor2) 25%,transparent 25%,transparent 75%,var(--floor2) 75%),linear-gradient(45deg,var(--floor2) 25%,transparent 25%,transparent 75%,var(--floor2) 75%);background-size:8cqw 8cqw;background-position:0 0,4cqw 4cqw;box-shadow:0 0 0 4px #24C1D3,0 14px 40px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none}
+.corredor{position:absolute;left:40%;width:20%;top:17%;bottom:0;background:#B9C7D6;box-shadow:inset 0 0 0 1.2cqw #A3B4C6}
+.corredor::after{content:"";position:absolute;left:50%;top:3%;bottom:3%;border-left:.8cqw dashed #F4C430}
+.porta{position:absolute;left:30%;width:40%;bottom:0;height:3.4%;background:var(--navy);border-radius:2cqw 2cqw 0 0;color:#fff;font:700 2.5cqw/1 var(--f-display);display:grid;place-items:center;letter-spacing:.16em}
+.porta::before{content:"✈ ";color:var(--ciano)}
+.planta{position:absolute;width:7cqw;height:7cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7BC67E,#3E8E4A 60%,#2D6B37);box-shadow:0 .8cqw 0 rgba(0,0,0,.15)}
+.esteira{position:absolute;top:20.2%;height:4%;border-radius:2cqw;background:repeating-linear-gradient(90deg,#3A4A5E 0 3cqw,#2C3A4C 3cqw 6cqw);box-shadow:0 0 0 .8cqw #C9D4E0,0 .8cqw 0 .8cqw rgba(0,0,0,.12);overflow:hidden;animation:esteira 2.4s linear infinite}
+.esteira.e1{left:4%;width:33%}.esteira.e2{right:4%;width:33%}
+@keyframes esteira{to{background-position:6cqw 0}}
+.esteira i{position:absolute;top:50%;font-style:normal;font-size:4.4cqw;line-height:1;transform:translate(-50%,-55%);animation:mala 9s linear infinite}
+@keyframes mala{from{left:-10%}to{left:110%}}
+.painelvoos{position:absolute;left:3%;top:2.5%;width:22%;background:#0B1626;border-radius:1.5cqw;padding:1.2cqw 1.5cqw;color:#FFD166;font:600 2cqw/1.35 ui-monospace,Menlo,monospace;box-shadow:0 .6cqw 0 rgba(0,0,0,.25)}
+.painelvoos b{color:#fff;font-family:var(--f-display);letter-spacing:.08em}
+.painelvoos .at{color:#FF8A80}
+.stand{position:absolute;transform:translate(-50%,-50%);width:33%;height:15%;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;display:block}
+.stand.grande{width:48%;height:15%}
+.stand .toldo{position:absolute;left:6%;right:6%;top:0;height:22%;border-radius:1.4cqw;background:var(--navy);box-shadow:0 .6cqw 0 rgba(0,0,0,.18);z-index:2;display:grid;place-items:center;color:#FFD166;font:700 2.2cqw/1 var(--f-display);letter-spacing:.12em}
+.stand .fundo{position:absolute;left:4%;right:4%;top:20%;bottom:18%;background:#fff;border-radius:1cqw 1cqw 0 0;box-shadow:inset 0 1.6cqw 0 var(--c)}
+.stand .npcmini{position:absolute;left:50%;bottom:20%;width:9cqw;transform:translateX(-50%);z-index:1}
+.stand .npcmini svg{width:100%;height:auto;display:block}
+.stand .balcao{position:absolute;left:0;right:0;bottom:0;height:36%;background:var(--c);border-radius:1.2cqw;z-index:3;box-shadow:inset 0 -1.2cqw 0 rgba(0,0,0,.2);display:grid;place-items:center;color:#fff;font:600 2.8cqw/1.05 var(--f-display);text-align:center;padding:0 2%;text-shadow:0 .3cqw 0 rgba(0,0,0,.25)}
+.stand .num{position:absolute;left:-2.5cqw;top:-2.5cqw;width:7cqw;height:7cqw;border-radius:50%;background:#fff;color:var(--c);border:.8cqw solid var(--c);font:700 3.6cqw/1 var(--f-display);display:grid;place-items:center;z-index:4}
+.stand .tag{position:absolute;right:-2cqw;top:-2.5cqw;z-index:4;font-size:5cqw;line-height:1}
+.stand.bloq{filter:saturate(.25) brightness(.97);opacity:.75}
+.stand.feito .num{background:#2FBF71;border-color:#fff;color:#fff}
+.stand.alvo{animation:pulso 1.4s ease-in-out infinite}
+.stand.alvo::before{content:"";position:absolute;inset:-6%;border-radius:3cqw;border:.9cqw solid #FFD166;box-shadow:0 0 4cqw rgba(255,209,102,.9)}
+@keyframes pulso{50%{transform:translate(-50%,-50%) scale(1.05)}}
+.seta{position:absolute;transform:translate(-50%,-100%);font-size:8cqw;line-height:1;z-index:40;pointer-events:none;animation:quica .7s ease-in-out infinite alternate;filter:drop-shadow(0 .6cqw 0 rgba(0,0,0,.3))}
+@keyframes quica{to{transform:translate(-50%,-130%)}}
+.balao{position:absolute;transform:translate(-50%,-100%);z-index:50;background:#fff;border:.6cqw solid var(--navy);border-radius:3cqw;padding:2cqw 3cqw;font:600 3.4cqw/1.25 var(--f-body);width:52cqw;text-align:center;box-shadow:0 1cqw 0 rgba(0,0,0,.2);animation:entra .25s ease-out}
+.balao::after{content:"";position:absolute;left:50%;bottom:-2.6cqw;transform:translateX(-50%);border:2cqw solid transparent;border-top-color:var(--navy)}
+#avatar{position:absolute;width:12cqw;transform:translate(-50%,-92%);z-index:30;pointer-events:none;transition:none}
+#avatar svg{width:100%;height:auto;display:block}
+#avatar .sombra{position:absolute;left:15%;right:15%;bottom:2%;height:2.4cqw;border-radius:50%;background:rgba(0,0,0,.2);z-index:-1}
+#avatar .malinha{position:absolute;right:-22%;bottom:0;font-size:5.4cqw;line-height:1}
+#avatar.andando .corpo{animation:passo .28s ease-in-out infinite alternate}
+#avatar.vira .corpo{transform:scaleX(-1)}
+#avatar.vira.andando .corpo{animation-name:passo2}
+#avatar.festa .corpo{animation:pulo .45s ease-out 3}
+@keyframes passo{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-1.4cqw) rotate(4deg)}}
+@keyframes passo2{from{transform:scaleX(-1) translateY(0) rotate(-4deg)}to{transform:scaleX(-1) translateY(-1.4cqw) rotate(4deg)}}
+@keyframes pulo{50%{transform:translateY(-4cqw)}}
+.visitante{position:absolute;width:7.5cqw;opacity:.85;z-index:5;pointer-events:none;transform:translate(-50%,-92%)}
+.visitante svg{width:100%;height:auto;display:block}
+.visitante::after{content:"🧳";position:absolute;right:-40%;bottom:0;font-size:3.6cqw}
+.v1{left:45%;animation:vaivem1 16s linear infinite}
+.v2{left:55%;animation:vaivem2 21s linear infinite}
+@keyframes vaivem1{0%{top:92%}50%{top:28%}100%{top:92%}}
+@keyframes vaivem2{0%{top:32%}50%{top:88%}100%{top:32%}}
+#objetivo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(460px,calc(100% - 24px));background:#fff;border:3px solid var(--navy);border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:60;box-shadow:0 5px 0 rgba(0,0,0,.3);animation:sobe .3s ease-out}
+#objetivo .ico{font-size:26px;flex:none}
+#objetivo b{font-family:var(--f-display);font-weight:600;font-size:16px;display:block;line-height:1.2}
+#objetivo span{font-size:13px;color:var(--muted);display:block;line-height:1.3}
+@keyframes sobe{from{transform:translate(-50%,30px);opacity:0}}
+@keyframes entra{from{transform:translate(-50%,-80%);opacity:0}}
+
+/* ---------- painel: diálogo no balcão (sheet) ou tela cheia ---------- */
+#painel{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+#painel.sheet{background:rgba(9,27,51,.5)}
+#painel .caixa{width:100%;max-width:500px;background:var(--bg);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#painel.sheet .caixa{max-height:80vh;max-height:80dvh;border-radius:26px 26px 0 0;border:4px solid var(--navy);border-bottom:0;padding:0 16px calc(20px + env(safe-area-inset-bottom,0px));animation:sheet .32s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes sheet{from{transform:translateY(60%);opacity:.3}}
+#painel.full{align-items:stretch;background:
+  radial-gradient(70px 26px at 12% 78%,rgba(255,255,255,.9) 60%,transparent 62%),
+  radial-gradient(110px 34px at 22% 82%,rgba(255,255,255,.85) 60%,transparent 62%),
+  radial-gradient(90px 30px at 84% 70%,rgba(255,255,255,.85) 60%,transparent 62%),
+  radial-gradient(130px 40px at 92% 76%,rgba(255,255,255,.8) 60%,transparent 62%),
+  linear-gradient(180deg,#1E6FD0 0%,#4C9BE8 45%,#A9D6F8 100%)}
+#painel.full .caixa{background:transparent;max-width:none;height:100%;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#painel.fac{background:#EEF3F7;align-items:stretch}
+#painel.fac .caixa{background:transparent;max-width:none;height:100%;padding:16px}
+#app{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#app.wide{max-width:780px}
+.npc{display:flex;align-items:flex-end;gap:12px;margin:0 -16px 12px;padding:14px 16px 0;background:var(--c,#0070C0);border-radius:22px 22px 0 0;position:sticky;top:0;z-index:5}
+.npc .retrato{width:72px;height:74px;flex:none;overflow:hidden;display:grid;place-items:end center}
+.npc .retrato svg{width:78px;height:auto;margin-bottom:-26px}
+.npc .quem{color:#fff;padding-bottom:12px;min-width:0;flex:1}
+.npc .quem b{font-family:var(--f-display);font-weight:600;font-size:19px;display:block;line-height:1.1}
+.npc .quem small{font-size:12px;opacity:.92;letter-spacing:.03em}
+.npc .etp{background:rgba(255,255,255,.22);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:4px 10px;margin-bottom:14px;flex:none}
+
+/* ---------- componentes ---------- */
+.card{background:var(--surface);border:2.5px solid var(--navy);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 4px 0 rgba(9,27,51,.9);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.sheet .card{border-width:2px;box-shadow:0 3px 0 rgba(9,27,51,.85)}
+.muted{color:var(--muted);font-size:14px}
+label{font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:80px;resize:vertical}
+.field{display:flex;flex-direction:column;gap:6px}
+.btn{font:600 18px/1.2 var(--f-display);border:0;border-radius:14px;padding:14px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer;width:100%;min-height:52px;box-shadow:0 5px 0 var(--accent-dark);transition:transform .08s,box-shadow .08s;letter-spacing:.01em}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--accent-dark)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--accent);border:2px solid var(--accent);box-shadow:0 4px 0 #B9D6EC}
+.btn.ouro{background:var(--warm);color:var(--navy);box-shadow:0 5px 0 #C27A22}
+.btn:focus-visible,.opt:focus-visible,.link:focus-visible,.scale button:focus-visible,.stand:focus-visible,.av:focus-visible,#som:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.link{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--accent);text-decoration:underline;cursor:pointer;align-self:flex-start}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:52px}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);background:#EEF6FC}
+.opt small{color:var(--muted)}
+.msg{border-radius:12px;padding:12px 14px;font-size:15px}
+.msg.err{background:var(--danger-bg);color:var(--danger)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.info{background:#EAF2F8;color:var(--ink)}
+.code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:24px;font-weight:600;letter-spacing:.08em;text-align:center;padding:14px;border:2px dashed var(--warm);border-radius:12px;color:var(--ink);background:#FFF7EA}
+.ticket{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.ticket .top{background:var(--navy);color:#fff;padding:12px 16px;font-family:var(--f-display);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.ticket .top span{color:var(--ciano)}
+.ticket dl{margin:0;padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.ticket dt{color:var(--muted)}
+.ticket dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.ticket dd.sorte{color:#C2410C;font-size:18px}
+.spin{width:54px;height:54px;margin:6px auto;position:relative}
+.spin::before{content:"🧳";position:absolute;inset:0;display:grid;place-items:center;font-size:30px;animation:balanca .6s ease-in-out infinite alternate}
+.spin::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--ciano);animation:r .9s linear infinite}
+@keyframes balanca{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@keyframes r{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.prog{height:14px;border-radius:7px;background:var(--line);overflow:hidden;border:2px solid var(--navy)}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--ciano) 0 10px,#7FDCE7 10px 20px);width:0;transition:width .5s linear}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));max-width:min(440px,calc(100% - 24px));background:var(--navy);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:500;z-index:300;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.3);animation:desce .3s ease-out;border-left:5px solid var(--ciano)}
+@keyframes desce{from{transform:translate(-50%,-20px);opacity:0}}
+.banner{border-left:5px solid var(--danger);background:var(--danger-bg);color:var(--danger);padding:12px 14px;border-radius:10px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.timeline li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.timeline li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none;background:var(--line)}
+.timeline li.done::before{background:var(--accent)}
+.timeline li.now{font-weight:600}
+.timeline li.now::before{background:var(--warm);box-shadow:0 0 0 4px var(--warn-bg)}
+.chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:#EAF2F8;color:var(--muted);align-self:flex-start}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.scale.s7{grid-template-columns:repeat(7,1fr)}
+.scale button{font:inherit;font-weight:600;padding:10px 0;border:2px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;min-width:0}
+.scale button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.q:last-of-type{border-bottom:0}
+details{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+summary{cursor:pointer;font-weight:600;font-size:15px}
+details p{margin-top:8px;font-size:14px;color:var(--muted)}
+.test{font-size:12px;color:var(--muted);display:flex;gap:10px;justify-content:center;flex-wrap:wrap;background:#fff;border-radius:10px;padding:6px}
+.full .test{background:rgba(255,255,255,.92)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.wrap{overflow-x:auto}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#EAF2F8;padding:2px 6px;border-radius:6px;word-break:break-all}
+ol.how{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.brand{display:flex;align-items:center;gap:10px;padding-block:4px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none;color:#fff;font-size:17px}
+.brand b{font-family:var(--f-display);font-weight:600;font-size:16px;display:block;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px}
+.fac .card{box-shadow:none;border-width:1px;border-color:var(--line);animation:none}
+.sorteado{font:700 72px/1 var(--f-display);text-align:center;color:var(--navy);font-variant-numeric:tabular-nums;padding:10px 0}
+.sorteado small{display:block;font:600 18px/1.3 var(--f-body);color:var(--muted);margin-top:8px}
+
+/* ---------- abertura: céu, avião e faixa ---------- */
+.ceu{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:min(36vw,230px);min-height:150px;overflow:hidden;margin-top:-10px}
+.nuvem{position:absolute;height:26px;border-radius:30px;background:#fff;opacity:.85;animation:nuvem linear infinite}
+.nuvem::before,.nuvem::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.nuvem::before{width:34px;height:34px;left:14px;top:-16px}
+.nuvem::after{width:24px;height:24px;left:40px;top:-10px}
+.n1{width:90px;top:18%;animation-duration:16s;animation-delay:-3s}
+.n2{width:70px;top:62%;animation-duration:11s;animation-delay:-8s;opacity:.7}
+.n3{width:110px;top:80%;animation-duration:19s;animation-delay:-12s}
+.n4{width:60px;top:38%;animation-duration:13s;animation-delay:-1s;opacity:.6}
+@keyframes nuvem{from{transform:translateX(-140px)}to{transform:translateX(100vw)}}
+.aviao{position:absolute;left:0;top:6%;width:min(94vw,600px);animation:voa 12s ease-in-out infinite;z-index:2}
+.aviao>svg{width:100%;height:auto;display:block;animation:balanco 2.2s ease-in-out infinite alternate;overflow:visible}
+@keyframes voa{0%{transform:translateX(100vw)}28%,74%{transform:translateX(calc(50vw - 50%))}100%{transform:translateX(-105%)}}
+@keyframes balanco{from{transform:translateY(-4px) rotate(-.8deg)}to{transform:translateY(5px) rotate(.8deg)}}
+.helice{transform-box:fill-box;transform-origin:center;animation:helice .1s linear infinite}
+@keyframes helice{50%{transform:scaleY(.12)}}
+.faixa{transform-box:fill-box;transform-origin:left center;animation:faixa 1s ease-in-out infinite alternate}
+@keyframes faixa{to{transform:skewY(2.2deg) scaleX(.985)}}
+.titulo{text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px;text-shadow:0 2px 0 rgba(9,27,51,.35)}
+.titulo .t1{font:700 13px/1 var(--f-display);letter-spacing:.3em;color:var(--navy);background:#FFD166;padding:5px 10px 4px;border-radius:99px;text-shadow:none}
+.titulo .t2{font:700 38px/1.02 var(--f-display);text-shadow:0 4px 0 rgba(9,27,51,.45);margin-top:4px}
+.titulo .t3{font:600 17px/1.1 var(--f-display);letter-spacing:.04em}
+.mini-aviao{font-size:30px;line-height:1;animation:balanco 1.4s ease-in-out infinite alternate}
+.vitrine{display:flex;justify-content:center;gap:2px;margin:-4px 0 -8px;pointer-events:none}
+.vitrine svg{width:54px;height:auto;animation:pulo 1.6s ease-in-out infinite}
+.vitrine span:nth-child(2) svg{animation-delay:.2s}.vitrine span:nth-child(3) svg{animation-delay:.4s}.vitrine span:nth-child(4) svg{animation-delay:.6s}.vitrine span:nth-child(5) svg{animation-delay:.8s}
+.passos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.25}
+.passos div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.passos i{font-style:normal;width:40px;height:40px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:19px}
+.dica{font-size:13px;color:var(--muted);text-align:center}
+.avatares{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.av{font:inherit;border:2.5px solid var(--line);border-radius:16px;background:#F4F8FB;padding:8px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);min-width:0}
+.av svg{width:100%;max-width:62px;height:auto}
+.av span{font:600 12px/1.1 var(--f-display);text-align:center}
+.av.sel{border-color:var(--warm);background:#FFF1DC;box-shadow:0 0 0 3px #FFD166}
+.av.sel svg{animation:pulo .5s ease-out}
+.preview{display:flex;align-items:center;gap:12px;background:#F4F8FB;border-radius:14px;padding:10px 12px}
+.preview svg{width:58px;height:auto;flex:none}
+.premio{display:flex;justify-content:center;position:relative;padding-top:4px}
+.premio svg{width:120px;height:auto;animation:pulo 1.4s ease-in-out infinite}
+.brilho{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(36,193,211,.45),transparent 60%);pointer-events:none}
+.etiqueta{position:relative;margin:4px auto;width:min(280px,100%);background:#fff;border:3px solid var(--navy);border-radius:16px 16px 16px 16px;padding:16px 16px 14px;text-align:center;box-shadow:0 6px 0 rgba(9,27,51,.85);animation:carimbo .6s cubic-bezier(.2,1.6,.4,1)}
+.etiqueta::before{content:"";position:absolute;top:-14px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bg);border:3px solid var(--navy)}
+.etiqueta small{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.etiqueta b{display:block;font:700 64px/1 var(--f-display);color:#C2410C;font-variant-numeric:tabular-nums;margin:6px 0}
+.etiqueta span{font-size:13px;color:var(--muted)}
+
+/* ---------- carimbo conquistado e confete ---------- */
+#seloPop{position:fixed;inset:0;z-index:400;display:grid;place-items:center;pointer-events:none;background:rgba(9,27,51,.35);animation:fade 1.9s ease-in forwards}
+#seloPop .s{background:#fff;border:4px solid var(--navy);border-radius:24px;padding:18px 26px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.3);animation:carimbo .5s cubic-bezier(.2,1.6,.4,1)}
+#seloPop .s i{font-style:normal;display:grid;place-items:center;width:84px;height:84px;margin:0 auto 8px;border-radius:50%;background:var(--warm);border:4px solid #fff;box-shadow:0 0 0 4px var(--warm);font-size:40px}
+#seloPop b{font:700 22px/1.1 var(--f-display);display:block}
+#seloPop small{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+@keyframes carimbo{from{transform:scale(2.2) rotate(-14deg);opacity:0}}
+@keyframes fade{0%,75%{opacity:1}100%{opacity:0}}
+.confete{position:fixed;top:-20px;width:10px;height:14px;z-index:350;pointer-events:none;animation:cai linear forwards}
+@keyframes cai{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+  .visitante{display:none}
+  .aviao{transform:translateX(calc(50vw - 50%))}
+}
+</style>
+
+<div id="jogo" hidden>
+  <header id="hud"></header>
+  <main id="cena"><div id="mapa" aria-label="Mapa do terminal"></div></main>
+</div>
+<div id="objetivo" hidden role="status"></div>
+<div id="painel" hidden><div class="caixa" id="caixa"><div id="npcHead"></div><div id="app" aria-live="polite"></div></div></div>
+<button id="som" type="button" aria-label="Som ligado" title="Som">🔊</button>
+
+<script>
+/* ==========================================================
+   CONFIGURAÇÃO DO EVENTO
+   backendUrl: endereço do Google Apps Script (veja o guia).
+   Vazio = modo local: sorteio de jornada aleatório, número da sorte
+   gerado no aparelho (pode repetir) e dados só no aparelho.
+   ========================================================== */
+var CONFIG = {
+  backendUrl: "",
+  minutosDeJogo: 8,
+  balcao: "esteira 5",
+  codigo: "DSC-2027",
+  protocolo: "48213"
+};
+
+var JORNADAS = ["A","B","C","D","E"];
+var NOMES_JORNADA = {A:"Experiência ideal",B:"Pequeno atrito",C:"Muitos atritos",D:"Preso no SLA",E:"Ruptura acumulada"};
+var CHAVE = "destino_cliente_v3";
+var app = document.getElementById("app");
+var painel = document.getElementById("painel");
+var caixa = document.getElementById("caixa");
+var npcHead = document.getElementById("npcHead");
+var jogoEl = document.getElementById("jogo");
+var mapa = document.getElementById("mapa");
+var objetivoEl = document.getElementById("objetivo");
+var S = null;
+var timers = [];
+var modoFacilitador = false;
+var painelStand = null;
+var andando = false;
+
+function novoEstado(){
+  return {id:null,nome:"",avatar:null,jornada:null,teste:false,inicio:null,tela:"abertura",etapaMax:0,
+    tentativas:0,ajuda:0,mala:null,horario:null,frase:"",respostas:null,enviado:false,numero:null,
+    fimFluxo:null,marcas:{},concluiu:false,local:"entrada",alvo:null};
+}
+function salvar(){ try{ localStorage.setItem(CHAVE, JSON.stringify(S)); }catch(e){} }
+function carregar(){ try{ var t=localStorage.getItem(CHAVE); if(t) return JSON.parse(t); }catch(e){} return null; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function primeiroNome(){ return esc((S.nome||"").trim().split(/\s+/)[0]); }
+function $(sel){ return app.querySelector(sel); }
+function $$(sel){ return Array.prototype.slice.call(app.querySelectorAll(sel)); }
+function later(fn,ms){ var t=setTimeout(fn,ms); timers.push(t); return t; }
+function limparTimers(){ timers.forEach(clearTimeout); timers=[]; }
+function agora(){ return Date.now(); }
+function numeroSorte(n){ n = n==null ? (S?S.numero:null) : n; if(n==null || n==="") return "---"; n=Number(n); return n<1000 ? ("00"+n).slice(-3) : String(n); }
+
+/* ---------- chamadas ao backend (opcional) ---------- */
+function api(dados){
+  if(!CONFIG.backendUrl) return Promise.resolve(null);
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  if(ctrl) setTimeout(function(){ ctrl.abort(); }, 8000);
+  return fetch(CONFIG.backendUrl,{method:"POST",body:JSON.stringify(dados),signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){ return r.json(); }).catch(function(){ return null; });
+}
+
+/* ==========================================================
+   TRILHA SONORA (gerada no navegador com Web Audio, sem arquivos
+   e sem músicas de terceiros)
+   - "decolagem": motor do avião + tema animado (abertura)
+   - "aeroporto": lounge tranquilo + burburinho + aviso sonoro (jogo)
+   ========================================================== */
+var Som = (function(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx=null, mestre=null, faixa=null, nomeAtual=null, desejada=null, ruidoBuf=null;
+  var mudo=false; try{ mudo = localStorage.getItem("dc_mudo")==="1"; }catch(e){}
+  function hz(m){ return 440*Math.pow(2,(m-69)/12); }
+  function iniciar(){
+    if(!AC) return false;
+    if(!ctx){
+      ctx=new AC(); mestre=ctx.createGain(); mestre.gain.value = mudo?0:0.85;
+      var comp=ctx.createDynamicsCompressor(); mestre.connect(comp); comp.connect(ctx.destination);
+    }
+    if(ctx.state==="suspended" && ctx.resume) ctx.resume();
+    return true;
+  }
+  function ruido(){
+    if(ruidoBuf) return ruidoBuf;
+    var n=ctx.sampleRate*2, b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0), ult=0;
+    for(var i=0;i<n;i++){ var w=Math.random()*2-1; ult=(ult+0.02*w)/1.02; d[i]= i%2 ? w : ult*3.5; }
+    return ruidoBuf=b;
+  }
+  function nota(dest,t,midi,dur,tipo,vol,ataque){
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=tipo||"sine"; o.frequency.value=hz(midi);
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+(ataque||0.01)); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t+dur+0.05);
+  }
+  function chiado(dest,t,dur,vol,freq){
+    var s=ctx.createBufferSource(); s.buffer=ruido();
+    var f=ctx.createBiquadFilter(); f.type="highpass"; f.frequency.value=freq||7000;
+    var g=ctx.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()*1.5); s.stop(t+dur+0.02);
+  }
+  function bumbo(dest,t,vol){
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(45,t+0.18);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t+0.32);
+  }
+  function plimEm(dest,t,vol){ [79,76,72].forEach(function(m,i){ nota(dest,t+i*0.42,m,1.6,"sine",vol); nota(dest,t+i*0.42,m+12,0.8,"sine",vol*0.25); }); }
+  function novaFaixa(vol){
+    var g=ctx.createGain(); g.gain.setValueAtTime(0.0001,ctx.currentTime); g.gain.linearRampToValueAtTime(vol,ctx.currentTime+1.8); g.connect(mestre);
+    return {g:g,fontes:[],timer:null};
+  }
+  function pararFaixa(f){
+    if(!f) return; clearInterval(f.timer);
+    var t=ctx.currentTime; f.g.gain.cancelScheduledValues(t); f.g.gain.setValueAtTime(f.g.gain.value,t); f.g.gain.linearRampToValueAtTime(0.0001,t+1.4);
+    setTimeout(function(){ f.fontes.forEach(function(s){ try{ s.stop(); }catch(e){} }); try{ f.g.disconnect(); }catch(e){} },1700);
+  }
+  function sequenciar(f,bpm,fn){
+    var passo=60/bpm/2, prox=ctx.currentTime+0.15, i=0;
+    f.timer=setInterval(function(){ while(prox < ctx.currentTime+0.4){ fn(i,prox,passo); prox+=passo; i++; } },90);
+  }
+  var FAIXAS = {
+    decolagem: function(){
+      var f=novaFaixa(0.9), t0=ctx.currentTime;
+      /* motor do avião: zumbido grave + hélice (tremolo) + vento */
+      var motor=ctx.createOscillator(); motor.type="sawtooth"; motor.frequency.setValueAtTime(52,t0); motor.frequency.linearRampToValueAtTime(88,t0+7);
+      var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(260,t0); lp.frequency.linearRampToValueAtTime(700,t0+7);
+      var gm=ctx.createGain(); gm.gain.value=0.05;
+      var trem=ctx.createOscillator(); trem.frequency.setValueAtTime(18,t0); trem.frequency.linearRampToValueAtTime(34,t0+7);
+      var gt=ctx.createGain(); gt.gain.value=0.025; trem.connect(gt); gt.connect(gm.gain);
+      motor.connect(lp); lp.connect(gm); gm.connect(f.g); motor.start(); trem.start();
+      var vento=ctx.createBufferSource(); vento.buffer=ruido(); vento.loop=true;
+      var bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=500; bp.Q.value=0.6;
+      var gv=ctx.createGain(); gv.gain.setValueAtTime(0.01,t0); gv.gain.linearRampToValueAtTime(0.045,t0+6);
+      vento.connect(bp); bp.connect(gv); gv.connect(f.g); vento.start();
+      f.fontes.push(motor,trem,vento);
+      /* tema: Dó maior, animado e "pra cima" */
+      var acordes=[[60,64,67],[59,62,67],[57,60,64],[53,57,60]];
+      var mel=[72,null,76,null,79,null,77,76, 74,null,null,71,74,null,79,null, 76,null,72,null,69,null,72,74, 77,null,76,null,72,null,null,null];
+      plimEm(f.g,t0+0.3,0.07);
+      sequenciar(f,116,function(i,t,p){
+        if(i<12) return; /* começa depois do aviso sonoro */
+        var k=i-12, bar=Math.floor(k/8)%4, s=k%8, ac=acordes[bar];
+        if(s===0) ac.forEach(function(m){ nota(f.g,t,m,p*8.2,"triangle",0.035,0.25); });
+        if(s%4===0){ nota(f.g,t,ac[0]-12,p*3,"sine",0.16,0.02); bumbo(f.g,t,0.22); }
+        if(s%2===1) chiado(f.g,t,0.05,0.035);
+        nota(f.g,t,ac[[0,1,2,1,0,1,2,1][s]]+12,p*0.9,"triangle",0.04);
+        var m=mel[k%32]; if(m && k>=32) nota(f.g,t,m,p*2.4,"sine",0.085,0.015);
+      });
+      return f;
+    },
+    aeroporto: function(){
+      var f=novaFaixa(0.8), t0=ctx.currentTime;
+      /* burburinho do saguão */
+      var bur=ctx.createBufferSource(); bur.buffer=ruido(); bur.loop=true;
+      var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=420;
+      var gb=ctx.createGain(); gb.gain.value=0.05; bur.connect(lp); lp.connect(gb); gb.connect(f.g); bur.start(); f.fontes.push(bur);
+      /* lounge: Fmaj7 · Em7 · Dm7 · Cmaj7 */
+      var acordes=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];
+      var vib=[null,null,76,null,74,null,72,null, null,null,74,null,71,null,null,null, null,null,72,null,69,null,72,74, 71,null,null,null,67,null,null,null];
+      plimEm(f.g,t0+0.4,0.09);
+      sequenciar(f,84,function(i,t,p){
+        var bar=Math.floor(i/8)%4, s=i%8, ac=acordes[bar];
+        if(s===0 || s===3 || s===6) ac.forEach(function(m,j){ nota(f.g,t+j*0.012,m+12,p*(s===6?2:3),"sine",s===0?0.04:0.028,0.02); nota(f.g,t,m+12,p*2,"triangle",0.012,0.02); });
+        if(s===0) nota(f.g,t,ac[0]-12,p*3.5,"sine",0.17,0.03);
+        if(s===4) nota(f.g,t,ac[0]-5,p*2.5,"sine",0.12,0.03);
+        if(s===0 || s===4) bumbo(f.g,t,0.1);
+        if(s%2===1) chiado(f.g,t,0.08,0.018,6000);
+        var m=vib[i%32]; if(m && Math.floor(i/32)%2===1) nota(f.g,t,m+12,p*3,"sine",0.05,0.01);
+        if(i>0 && i%128===0) plimEm(f.g,t,0.08); /* aviso do aeroporto, a cada ~45s */
+      });
+      return f;
+    }
+  };
+  function aplicar(){
+    if(!desejada || !iniciar()) return;
+    if(nomeAtual===desejada) return;
+    pararFaixa(faixa); faixa=FAIXAS[desejada](); nomeAtual=desejada;
+  }
+  function desenharBotao(){
+    var b=document.getElementById("som"); if(!b) return;
+    b.textContent = mudo ? "🔇" : "🔊"; b.classList.toggle("off",mudo);
+    b.setAttribute("aria-label", mudo ? "Som desligado. Tocar para ligar" : "Som ligado. Tocar para desligar");
+  }
+  return {
+    tocar:function(nome){ desejada=nome; aplicar(); },
+    destravar:function(){ if(desejada){ aplicar(); } if(ctx && ctx.state==="suspended") ctx.resume(); },
+    plim:function(){ if(ctx && ctx.state==="running") plimEm(mestre,ctx.currentTime+0.05,0.07); },
+    alternar:function(){
+      mudo=!mudo; try{ localStorage.setItem("dc_mudo",mudo?"1":"0"); }catch(e){}
+      if(!mudo){ iniciar(); aplicar(); }
+      if(mestre){ var t=ctx.currentTime; mestre.gain.cancelScheduledValues(t); mestre.gain.setValueAtTime(mestre.gain.value,t); mestre.gain.linearRampToValueAtTime(mudo?0:0.85,t+0.3); }
+      desenharBotao();
+    },
+    desenharBotao:desenharBotao
+  };
+})();
+document.getElementById("som").onclick=function(e){ e.stopPropagation(); Som.alternar(); };
+["pointerdown","keydown","touchstart"].forEach(function(ev){ document.addEventListener(ev,function(){ Som.destravar(); },{passive:true}); });
+Som.desenharBotao();
+
+/* ==========================================================
+   PERSONAGENS (desenhados em SVG, sem imagens externas)
+   ========================================================== */
+var AVATARES = [
+  {nome:"Mochileira",     pele:"#F1C27D", cabelo:"longo",    corCabelo:"#6B3E26", camisa:"#2A9FBC", mochila:true},
+  {nome:"Executivo",      pele:"#8D5524", cabelo:"curto",    corCabelo:"#1B1B1B", camisa:"#334155", gravata:true},
+  {nome:"Turista",        pele:"#FFDBAC", cabelo:"careca",   corCabelo:"#000",    camisa:"#F4A03F", chapeu:true, camera:true},
+  {nome:"Nômade digital", pele:"#C68642", cabelo:"cacheado", corCabelo:"#2B1A10", camisa:"#8E5BD9", fone:true},
+  {nome:"Aventureiro",    pele:"#E0AC69", cabelo:"bone",     corCabelo:"#3B2A1A", camisa:"#4D7C0F", mochila:true},
+  {nome:"Intercambista",  pele:"#5C3A21", cabelo:"coque",    corCabelo:"#000",    camisa:"#D94F70", pescoco:true},
+  {nome:"Sol e praia",    pele:"#F5D0A9", cabelo:"longo",    corCabelo:"#D9A441", camisa:"#24C1D3", sol:true},
+  {nome:"Em conexão",     pele:"#A86B3C", cabelo:"curto",    corCabelo:"#141414", camisa:"#0070C0", oculos:true, pescoco:true}
+];
+function boneco(p){
+  var c=p.corCabelo, atras="", frente="";
+  if(p.cabelo==="longo"){ atras='<path d="M12 30 Q12 9 32 9 Q52 9 52 30 L53 58 Q46 54 42 47 L22 47 Q18 54 11 58Z" fill="'+c+'"/>'; frente='<path d="M14 30 Q15 12 32 12 Q49 12 50 30 Q44 20 32 20 Q22 20 14 30Z" fill="'+c+'"/>'; }
+  else if(p.cabelo==="curto"){ frente='<path d="M13 31 Q12 11 32 11 Q52 11 51 31 Q47 21 36 20 Q30 24 22 21 Q16 24 13 31Z" fill="'+c+'"/>'; }
+  else if(p.cabelo==="coque"){ atras='<circle cx="32" cy="9" r="7.5" fill="'+c+'"/>'; frente='<path d="M14 30 Q14 12 32 12 Q50 12 50 30 Q45 19 32 19 Q19 19 14 30Z" fill="'+c+'"/>'; }
+  else if(p.cabelo==="cacheado"){ frente='<g fill="'+c+'"><circle cx="17" cy="24" r="6"/><circle cx="22" cy="16" r="6.5"/><circle cx="32" cy="13" r="7"/><circle cx="42" cy="16" r="6.5"/><circle cx="47" cy="24" r="6"/><circle cx="14" cy="32" r="4.5"/><circle cx="50" cy="32" r="4.5"/></g>'; }
+  else if(p.cabelo==="bone"){ frente='<path d="M14 27 Q14 11 32 11 Q50 11 50 27Z" fill="'+p.camisa+'"/><path d="M30 25 L58 25 Q58 30 50 30 L30 30Z" fill="'+p.camisa+'" opacity=".85"/><circle cx="32" cy="12" r="2.2" fill="#fff"/>'; }
+  else if(p.cabelo==="careca"){ frente='<ellipse cx="25" cy="20" rx="4" ry="2.2" fill="#fff" opacity=".25"/>'; }
+  var mochilaAtras = p.mochila ? '<rect x="9" y="50" width="46" height="26" rx="9" fill="#8B5E34"/>' : '';
+  var mochila = p.mochila ? '<path d="M21 50 L23 78 M43 50 L41 78" stroke="#6B4423" stroke-width="4"/>' : '';
+  var gravata = p.gravata ? '<path d="M26 49 L32 55 L38 49Z" fill="#fff"/><path d="M30.5 53 L33.5 53 L35 66 L32 70 L29 66Z" fill="#B91C1C"/>' : '';
+  var camera = p.camera ? '<path d="M22 50 L27 59 M42 50 L37 59" stroke="#222" stroke-width="1.6"/><rect x="25" y="58" width="14" height="10" rx="2" fill="#222"/><circle cx="32" cy="63" r="3.2" fill="#9FC5E8" stroke="#111"/>' : '';
+  var pescoco = p.pescoco ? '<path d="M17 46 Q32 60 47 46" fill="none" stroke="#7FB3D5" stroke-width="7" stroke-linecap="round"/>' : '';
+  var lenco = p.lenco ? '<path d="M24 49 L40 49 L32 58Z" fill="#24C1D3"/>' : '';
+  var oculos = p.oculos ? '<g fill="none" stroke="#2A1F17" stroke-width="1.8"><circle cx="25" cy="33" r="5"/><circle cx="39" cy="33" r="5"/><path d="M30 33h4"/></g>' : '';
+  var sol = p.sol ? '<g fill="#1B1B1B"><rect x="18.5" y="29" width="12" height="8" rx="3.5"/><rect x="33.5" y="29" width="12" height="8" rx="3.5"/></g><path d="M30 32h4" stroke="#1B1B1B" stroke-width="2"/>' : '';
+  var fone = p.fone ? '<path d="M12 32 Q12 8 32 8 Q52 8 52 32" fill="none" stroke="#333" stroke-width="3"/><rect x="9" y="28" width="6" height="10" rx="3" fill="#333"/><rect x="49" y="28" width="6" height="10" rx="3" fill="#333"/><path d="M12 38 Q14 46 24 44" fill="none" stroke="#333" stroke-width="2"/>' : '';
+  var chapeu = p.chapeu ? '<ellipse cx="32" cy="18" rx="25" ry="5" fill="#E9C46A"/><path d="M19 18 Q20 4 32 4 Q44 4 45 18Z" fill="#E9C46A"/><rect x="19.5" y="12" width="25" height="4" fill="#E76F51"/>' : '';
+  var quepe = p.quepe ? '<path d="M14 24 Q14 9 32 9 Q50 9 50 24Z" fill="#091B33"/><rect x="13" y="21" width="38" height="5" rx="2" fill="#091B33"/><rect x="14" y="19" width="36" height="2.5" fill="#F4A03F"/><path d="M20 26 L44 26 Q42 30 32 30 Q22 30 20 26Z" fill="#111"/><circle cx="32" cy="15" r="2.5" fill="#F4A03F"/>' : '';
+  return '<svg viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="corpo" style="transform-origin:32px 78px">'+
+    mochilaAtras+'<rect x="15" y="48" width="34" height="30" rx="12" fill="'+p.camisa+'"/>'+mochila+gravata+lenco+camera+
+    '<rect x="27" y="44" width="10" height="8" rx="3" fill="'+p.pele+'"/>'+pescoco+
+    atras+'<circle cx="32" cy="32" r="18" fill="'+p.pele+'"/>'+frente+
+    '<circle cx="25" cy="33" r="2.3" fill="#2A1F17"/><circle cx="39" cy="33" r="2.3" fill="#2A1F17"/>'+
+    '<circle cx="21" cy="39" r="3" fill="#FF8A8A" opacity=".35"/><circle cx="43" cy="39" r="3" fill="#FF8A8A" opacity=".35"/>'+
+    '<path d="M27 40 Q32 45 37 40" fill="none" stroke="#2A1F17" stroke-width="2" stroke-linecap="round"/>'+oculos+sol+fone+chapeu+quepe+
+    '</g></svg>';
+}
+function meuBoneco(){ return boneco(AVATARES[S && S.avatar!=null ? S.avatar : 0]); }
+
+/* Avião da abertura: monomotor branco e azul, com viajantes na janela e a faixa da campanha */
+function aviaoSVG(){
+  var rostos=[0,6,3].map(function(a,i){
+    return boneco(AVATARES[a]).replace('<svg viewBox="0 0 64 80"','<svg x="'+(84+i*32)+'" y="60" width="30" height="38" viewBox="0 0 64 80"');
+  }).join("");
+  return '<svg viewBox="0 18 600 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avião puxando a faixa: Embarque nessa jornada de Customer Centric">'+
+    '<defs><clipPath id="janela"><rect x="78" y="66" width="106" height="30" rx="9"/></clipPath>'+
+    '<linearGradient id="fus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#DCE5EF"/></linearGradient></defs>'+
+    /* cordas e faixa */
+    '<path d="M292 58 L362 50 M292 98 L362 150" stroke="#64748B" stroke-width="1.6" fill="none"/>'+
+    '<g class="faixa"><rect x="362" y="44" width="232" height="112" rx="4" fill="#FBFBF8" stroke="#C9D4E0" stroke-width="2"/>'+
+    '<rect x="362" y="44" width="6" height="112" fill="#C9D4E0"/>'+
+    '<text x="480" y="92" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="21" fill="#1E2F7A" textLength="206" lengthAdjust="spacingAndGlyphs">Embarque nessa jornada</text>'+
+    '<text x="480" y="128" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="24" fill="#1E2F7A" textLength="200" lengthAdjust="spacingAndGlyphs">de Customer Centric</text></g>'+
+    /* trem de pouso */
+    '<path d="M44 116 L40 142 M74 124 L70 146 M150 124 L152 148" stroke="#94A3B8" stroke-width="4"/>'+
+    '<circle cx="40" cy="150" r="6" fill="#0F172A"/><ellipse cx="40" cy="146" rx="12" ry="6" fill="#fff" stroke="#1E40AF" stroke-width="2"/>'+
+    '<circle cx="70" cy="156" r="7" fill="#0F172A"/><ellipse cx="70" cy="151" rx="17" ry="8" fill="#fff"/><path d="M53 151 Q70 162 87 151Z" fill="#1E40AF"/>'+
+    '<circle cx="152" cy="158" r="7" fill="#0F172A"/><ellipse cx="152" cy="153" rx="17" ry="8" fill="#fff"/><path d="M135 153 Q152 164 169 153Z" fill="#1E40AF"/>'+
+    /* estabilizador e cauda */
+    '<path d="M240 98 L318 92 L320 100 L250 107Z" fill="#fff" stroke="#C9D4E0"/>'+
+    '<path d="M240 86 L266 38 L292 38 L292 98Z" fill="#1E40AF"/><path d="M262 50 L292 50 L292 55 L259 55Z" fill="#fff"/>'+
+    /* fuselagem */
+    '<path d="M30 100 Q34 80 70 66 Q110 56 190 61 L284 84 L292 98 L284 108 Q200 124 110 127 Q50 127 32 113Z" fill="url(#fus)" stroke="#B8C6D6" stroke-width="1.5"/>'+
+    '<path d="M33 108 Q120 103 200 104 L290 99 L289 105 L200 113 Q120 117 36 115Z" fill="#1E40AF"/>'+
+    '<path d="M44 96 Q140 92 284 92" stroke="#1E40AF" stroke-width="2" fill="none"/>'+
+    /* janela com viajantes */
+    '<rect x="78" y="66" width="106" height="30" rx="9" fill="#BFE0F7"/><g clip-path="url(#janela)">'+rostos+'</g>'+
+    '<rect x="78" y="66" width="106" height="30" rx="9" fill="none" stroke="#475569" stroke-width="2.5"/>'+
+    '<path d="M114 66 V96 M148 66 V96" stroke="#475569" stroke-width="2"/>'+
+    '<path d="M52 82 Q62 68 78 68 L78 92 L46 94Z" fill="#9CCBEB" stroke="#475569" stroke-width="2"/>'+
+    /* asa alta e montante */
+    '<path d="M150 112 L238 58" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round"/><path d="M150 112 L238 58" stroke="#B8C6D6" stroke-width="1.5"/>'+
+    '<path d="M62 64 L330 38 Q342 38 338 47 L84 72Z" fill="#fff" stroke="#B8C6D6" stroke-width="1.5"/>'+
+    '<path d="M316 39 L332 38 Q342 39 338 47 L318 49Z" fill="#1E40AF"/>'+
+    /* nariz e hélice */
+    '<path d="M14 100 Q18 89 32 87 L32 113 Q18 111 14 100Z" fill="#E2E8F0" stroke="#94A3B8"/><rect x="30" y="87" width="5" height="26" rx="2" fill="#1E40AF"/>'+
+    '<ellipse class="helice" cx="15" cy="100" rx="3.5" ry="46" fill="#334155" opacity=".55"/>'+
+    '</svg>';
+}
+
+/* Prêmio: a mala resgatada, com etiqueta */
+var PREMIO = '<svg viewBox="0 0 124 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+  '<rect x="45" y="6" width="30" height="18" rx="7" fill="none" stroke="#091B33" stroke-width="6"/>'+
+  '<rect x="22" y="20" width="76" height="78" rx="13" fill="#0070C0"/>'+
+  '<rect x="38" y="20" width="7" height="78" fill="#005A9C"/><rect x="75" y="20" width="7" height="78" fill="#005A9C"/>'+
+  '<rect x="22" y="54" width="76" height="9" fill="#F4A03F"/>'+
+  '<circle cx="60" cy="81" r="9" fill="#24C1D3"/><text x="60" y="85" font-size="10" text-anchor="middle" fill="#fff" font-weight="700" font-family="sans-serif">27</text>'+
+  '<circle cx="36" cy="103" r="6" fill="#091B33"/><circle cx="84" cy="103" r="6" fill="#091B33"/>'+
+  '<path d="M94 30 L106 42" stroke="#091B33" stroke-width="2"/>'+
+  '<g transform="rotate(-12 110 54)"><rect x="100" y="40" width="20" height="28" rx="4" fill="#fff" stroke="#091B33" stroke-width="2"/><text x="110" y="59" font-size="13" text-anchor="middle" fill="#F4A03F">★</text></g></svg>';
+
+/* ==========================================================
+   MAPA DO TERMINAL
+   n = número do balcão principal (1 a 4); os demais são balcões para onde
+   algumas jornadas encaminham a pessoa (comunicação entre áreas).
+   ========================================================== */
+var STAFF = "#0B2A4A";
+var STANDS = {
+  registro:    {n:1, x:22, y:80, nome:"Balcão de Bagagens",     icone:"📝", cor:"#0070C0", placa:"BAGAGENS",    npc:{nome:"Lia",  pele:"#F1C27D", cabelo:"coque",    corCabelo:"#3B2A1A", camisa:"#0070C0", lenco:true}},
+  ajuda:       {     x:78, y:80, nome:"Informações",            icone:"❓", cor:"#64748B", placa:"INFO",        npc:{nome:"Nina", pele:"#C68642", cabelo:"longo",    corCabelo:"#1B1B1B", camisa:"#64748B", fone:true}},
+  cia:         {     x:22, y:58, nome:"Companhia Aérea",        icone:"✈️", cor:"#5B4BB7", placa:"CIA AÉREA",   npc:{nome:"Rafa", pele:"#FFDBAC", cabelo:"curto",    corCabelo:"#9A9A9A", camisa:"#5B4BB7", quepe:true, oculos:true}},
+  localizacao: {n:2, x:78, y:58, nome:"Rastreio de Bagagem",    icone:"🔎", cor:"#0E8A9A", placa:"RASTREIO",    npc:{nome:"Beto", pele:"#8D5524", cabelo:"careca",   corCabelo:"#000",    camisa:"#0E8A9A", lenco:true}},
+  agendamento: {n:3, x:22, y:36, nome:"Agendamento",            icone:"🕒", cor:"#C2620A", placa:"RETIRADAS",   npc:{nome:"Rui",  pele:"#E0AC69", cabelo:"curto",    corCabelo:"#6B3E26", camisa:"#C2620A", lenco:true}},
+  sac:         {     x:78, y:36, nome:"Central de Atendimento", icone:"🎧", cor:"#4F6276", placa:"SAC",         npc:{nome:"Caio", pele:"#F5D0A9", cabelo:"cacheado", corCabelo:"#B5541E", camisa:"#4F6276", fone:true}},
+  retirada:    {n:4, x:50, y:10, nome:"Retirada de Bagagem",    icone:"🧳", cor:"#091B33", placa:"ESTEIRA 5",   npc:{nome:"Duda", pele:"#5C3A21", cabelo:"cacheado", corCabelo:"#1B1B1B", camisa:"#091B33", quepe:true}, grande:true}
+};
+var ENTRADA = {x:50, y:95};
+var NOMES_ETAPA = ["Registro","Rastreio","Agendamento","Retirada"];
+var ICONES_ETAPA = ["📝","🔎","🕒","🧳"];
+
+/* Em qual balcão cada tela acontece (telas sem balcão abrem em tela cheia) */
+var LOCAL = {
+  A1:"registro", B1:"registro", B1b:"registro", C1:"registro", D1:"registro", E1:"registro", Erec:"registro", Erec2:"registro", Erec3:"registro",
+  Eajuda:"ajuda",
+  A2:"localizacao", B2:"localizacao", C2:"localizacao", D2:"localizacao", D2b:"localizacao", E2:"localizacao",
+  C2b:"cia",
+  A3:"agendamento", B3:"agendamento", B3b:"agendamento", C3:"agendamento", C3b:"agendamento", C3c:"agendamento", D3:"agendamento", D3b:"agendamento",
+  D4:"sac",
+  A4:"retirada", B4:"retirada", C4:"retirada"
+};
+
+function pontoDe(id){
+  if(id==="entrada" || !STANDS[id]) return ENTRADA;
+  var s=STANDS[id];
+  if(s.x===50) return {x:50, y:s.y+19};
+  return {x: s.x<50 ? 45 : 55, y: s.y+7};
+}
+function construirMapa(){
+  var h='<div class="corredor"></div><div class="porta">DESEMBARQUE</div>'+
+    '<div class="esteira e1"><i style="animation-delay:-1s">🧳</i><i style="animation-delay:-5s">🎒</i></div>'+
+    '<div class="esteira e2"><i style="animation-delay:-3s">💼</i><i style="animation-delay:-7s">🧳</i></div>'+
+    '<div class="painelvoos" aria-hidden="true"><b>CHEGADAS</b><br>DSC27 POUSOU<br><span class="at">BAGAGEM ATRASADA</span></div>'+
+    '<span class="planta" style="left:3%;top:92%"></span><span class="planta" style="right:3%;top:92%"></span>'+
+    '<span class="planta" style="right:4%;top:4%"></span>'+
+    '<span class="visitante v1">'+boneco({pele:"#D9A066",cabelo:"curto",corCabelo:"#2B1A10",camisa:"#9BB0C5"})+'</span>'+
+    '<span class="visitante v2">'+boneco({pele:"#FFDBAC",cabelo:"longo",corCabelo:"#B5541E",camisa:"#C9A27E",chapeu:true})+'</span>';
+  Object.keys(STANDS).forEach(function(id){
+    var s=STANDS[id];
+    h+='<button class="stand'+(s.grande?' grande':'')+'" data-st="'+id+'" style="left:'+s.x+'%;top:'+s.y+'%;--c:'+s.cor+'" aria-label="Balcão '+esc(s.nome)+'">'+
+      '<span class="toldo">'+esc(s.placa)+'</span><span class="fundo"></span><span class="npcmini">'+boneco(s.npc)+'</span>'+
+      '<span class="balcao">'+esc(s.nome)+'</span>'+(s.n?'<span class="num">'+s.n+'</span>':'<span class="tag" aria-hidden="true">'+s.icone+'</span>')+'</button>';
+  });
+  h+='<div id="avatar"><span class="sombra"></span><span id="avatarSvg"></span></div><div class="seta" id="seta" hidden>⬇️</div>';
+  mapa.innerHTML=h;
+  Array.prototype.forEach.call(mapa.querySelectorAll(".stand"),function(b){ b.onclick=function(){ tocarStand(b.getAttribute("data-st")); }; });
+}
+function posicionarAvatar(p){
+  var a=document.getElementById("avatar"); if(!a) return;
+  a.style.left=p.x+"%"; a.style.top=p.y+"%"; a.style.zIndex=String(20+Math.round(p.y));
+}
+function contarSelos(){
+  if(!S) return 0;
+  var n=Math.max(0,Math.min(3,S.etapaMax-1));
+  return n + (S.concluiu?1:0);
+}
+function atualizarHUD(){
+  if(!S) return;
+  var h='<div class="eu"><span class="rosto">'+meuBoneco()+'</span><div><b>'+primeiroNome()+'</b><small>Passaporte</small></div></div><div class="selos" aria-label="Carimbos conquistados: '+contarSelos()+' de 4">';
+  var feitos=contarSelos();
+  for(var i=0;i<4;i++) h+='<span class="selo'+(i<feitos?' on':'')+'" title="'+NOMES_ETAPA[i]+'">'+ICONES_ETAPA[i]+'</span>';
+  document.getElementById("hud").innerHTML=h+'</div>';
+  var av=document.getElementById("avatarSvg"); if(av) av.innerHTML=meuBoneco()+(S.concluiu?'<span class="malinha">🧳</span>':'');
+}
+function atualizarMapa(){
+  if(!S) return;
+  var feitos=contarSelos();
+  Array.prototype.forEach.call(mapa.querySelectorAll(".stand"),function(b){
+    var id=b.getAttribute("data-st"), s=STANDS[id];
+    b.classList.toggle("feito", !!s.n && s.n<=feitos);
+    b.classList.toggle("alvo", id===S.alvo && S.local!==S.alvo);
+    b.classList.toggle("bloq", !!s.n && s.n>feitos+1 && id!==S.alvo);
+  });
+  var seta=document.getElementById("seta");
+  if(S.alvo && STANDS[S.alvo] && S.local!==S.alvo){ var t=STANDS[S.alvo]; seta.hidden=false; seta.style.left=t.x+"%"; seta.style.top=(t.y-8)+"%"; }
+  else seta.hidden=true;
+}
+function mostrarObjetivo(){
+  if(!S || !S.alvo || !STANDS[S.alvo] || S.local===S.alvo){ objetivoEl.hidden=true; return; }
+  var s=STANDS[S.alvo], titulo, sub;
+  if(s.n){ titulo="Próximo destino: balcão "+s.n+" · "+esc(s.nome); sub="Toque no balcão destacado para ir até lá."; }
+  else { titulo="Você foi encaminhado(a) para: "+esc(s.nome); sub="Toque no balcão destacado para continuar."; }
+  if(S.tela==="E1" && S.local==="ajuda"){ titulo="Volte ao balcão 1 · Balcão de Bagagens"; sub="Toque no balcão destacado para continuar."; }
+  if(S.tela===S.jornada+"1" && S.local==="entrada"){ titulo="Sua mala não apareceu na esteira!"; sub="Vá até o balcão 1 · Balcão de Bagagens para registrar."; }
+  objetivoEl.innerHTML='<span class="ico" aria-hidden="true">'+s.icone+'</span><div><b>'+titulo+'</b><span>'+sub+'</span></div>';
+  objetivoEl.hidden=false;
+}
+function balao(id, texto){
+  var s=STANDS[id]; var b=document.createElement("div"); b.className="balao"; b.textContent=texto;
+  b.style.left=Math.min(70,Math.max(30,s.x))+"%"; b.style.top=(s.y-8)+"%";
+  mapa.appendChild(b); setTimeout(function(){ b.remove(); },2600);
+}
+function andar(dest, depois){
+  var de=pontoDe(S.local), para=pontoDe(dest);
+  var pts=[de,{x:50,y:de.y},{x:50,y:para.y},para].filter(function(p,i,a){ return i===0 || p.x!==a[i-1].x || p.y!==a[i-1].y; });
+  var av=document.getElementById("avatar");
+  var reduzir=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  andando=true; objetivoEl.hidden=true; av.classList.add("andando");
+  var seg=0, t0=null, VEL=reduzir?400:42; /* % do mapa por segundo */
+  function dur(a,b){ var dx=b.x-a.x, dy=(b.y-a.y)/0.7; return Math.max(80, Math.sqrt(dx*dx+dy*dy)/VEL*1000); }
+  function passo(ts){
+    if(seg>=pts.length-1){ av.classList.remove("andando"); posicionarAvatar(para); S.local=dest; salvar(); andando=false; atualizarMapa(); depois(); return; }
+    var a=pts[seg], b=pts[seg+1]; if(t0===null) t0=ts;
+    if(b.x!==a.x) av.classList.toggle("vira", b.x<a.x);
+    var k=Math.min(1,(ts-t0)/dur(a,b));
+    posicionarAvatar({x:a.x+(b.x-a.x)*k, y:a.y+(b.y-a.y)*k});
+    if(k>=1){ seg++; t0=null; }
+    requestAnimationFrame(passo);
+  }
+  requestAnimationFrame(passo);
+}
+function tocarStand(id){
+  if(andando || !painel.hidden || !S || !S.inicio) return;
+  var chegar=function(){
+    if(id===S.alvo && LOCAL[S.tela]===id){ abrirPainel(id); TELAS[S.tela](); }
+    else {
+      var alvo=STANDS[S.alvo];
+      balao(id, alvo ? "Não é aqui! Procure o balcão "+alvo.nome+"." : "Oi! Por aqui está tudo certo.");
+      mostrarObjetivo();
+    }
+  };
+  if(S.local===id){ chegar(); return; }
+  andar(id, chegar);
+}
+
+/* ==========================================================
+   PAINEL: diálogo no balcão (sheet) ou tela cheia
+   ========================================================== */
+function abrirPainel(st){
+  painelStand=st;
+  painel.className = st ? "sheet" : "full";
+  painel.hidden=false; objetivoEl.hidden=true;
+  app.classList.remove("wide");
+}
+function fecharPainel(){ painel.hidden=true; painelStand=null; npcHead.innerHTML=""; }
+function cabecalhoNpc(etapa, area){
+  if(!painelStand){ npcHead.innerHTML=""; return; }
+  var s=STANDS[painelStand];
+  npcHead.innerHTML='<div class="npc" style="--c:'+s.cor+'"><span class="retrato">'+boneco(s.npc)+'</span>'+
+    '<div class="quem"><b>'+esc(s.npc.nome)+'</b><small>'+esc(area || s.nome)+'</small></div>'+
+    (etapa?'<span class="etp">Etapa '+etapa+'/4</span>':'')+'</div>';
+}
+
+/* ---------- moldura das telas ---------- */
+function moldura(conteudo, etapa, area){
+  if(painel.hidden) abrirPainel(painelStand);
+  cabecalhoNpc(etapa, area);
+  var teste = S && S.teste ? '<div class="test"><span>Modo teste · Jornada '+S.jornada+'</span><button class="link" id="pularPesquisa">Ir para a pesquisa</button><button class="link" id="reiniciarTeste">Reiniciar</button></div>' : "";
+  app.innerHTML = conteudo + teste;
+  var p=document.getElementById("pularPesquisa"); if(p) p.onclick=function(){ if(!S.fimFluxo){ S.fimFluxo=agora(); } irPara("pesquisa"); };
+  var r=document.getElementById("reiniciarTeste"); if(r) r.onclick=function(){ try{localStorage.removeItem(CHAVE);}catch(e){} location.hash=""; location.reload(); };
+  caixa.scrollTop=0;
+}
+function aviso(texto){
+  var t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.textContent=texto;
+  document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 4200);
+}
+function carregando(texto, ms, depois, etapa, area){
+  limparTimers();
+  moldura('<div class="card center"><div class="spin" aria-hidden="true"></div><p>'+texto+'</p></div>', etapa, area);
+  later(depois, ms);
+}
+function popSelo(i){
+  var d=document.createElement("div"); d.id="seloPop";
+  d.innerHTML='<div class="s"><i aria-hidden="true">'+ICONES_ETAPA[i]+'</i><small>Carimbo no passaporte</small><b>'+NOMES_ETAPA[i]+'</b></div>';
+  var velho=document.getElementById("seloPop"); if(velho) velho.remove();
+  document.body.appendChild(d); setTimeout(function(){ d.remove(); },1900);
+  var av=document.getElementById("avatar"); if(av){ av.classList.add("festa"); setTimeout(function(){ av.classList.remove("festa"); },1400); }
+  Som.plim();
+}
+function confete(){
+  var cores=["#0070C0","#24C1D3","#F4A03F","#FFD166","#091B33","#fff"];
+  for(var i=0;i<36;i++){ (function(i){
+    var c=document.createElement("i"); c.className="confete";
+    c.style.left=(Math.random()*100)+"vw"; c.style.background=cores[i%cores.length];
+    c.style.animationDuration=(2.2+Math.random()*1.8)+"s"; c.style.animationDelay=(Math.random()*.6)+"s";
+    document.body.appendChild(c); setTimeout(function(){ c.remove(); },5000);
+  })(i); }
+}
+
+/* ---------- navegação e registro ---------- */
+var ETAPA = {};
+function irPara(id){
+  limparTimers();
+  var antes = contarSelos();
+  S.tela = id;
+  var e = ETAPA[id] || 0;
+  if(e > S.etapaMax) S.etapaMax = e;
+  if(!S.marcas[id]) S.marcas[id] = agora();
+  var st = LOCAL[id] || null;
+  S.alvo = st;
+  salvar();
+  atualizarHUD(); atualizarMapa();
+  if(!st){ abrirPainel(null); TELAS[id](); }
+  else if(st === S.local){ abrirPainel(st); TELAS[id](); }
+  else { fecharPainel(); mostrarObjetivo(); }
+  var depois = contarSelos();
+  if(depois > antes && S.inicio) popSelo(depois-1);
+}
+function tentativa(){ S.tentativas++; salvar(); }
+function pediuAjuda(){ S.ajuda++; salvar(); }
+function fimDoFluxo(){ if(!S.fimFluxo){ S.fimFluxo=agora(); S.concluiu=true; salvar(); } irPara("espera"); }
+
+/* ---------- componentes reutilizados ---------- */
+var MALAS = ["Azul de rodinhas","Preta executiva","Vermelha com fita amarela","Mochilão verde"];
+function escolher(seletor, cb){
+  $$(seletor).forEach(function(b){ b.onclick=function(){ $$(seletor).forEach(function(x){x.classList.remove("sel");x.setAttribute("aria-checked","false");}); b.classList.add("sel"); b.setAttribute("aria-checked","true"); cb(b.getAttribute("data-v")); }; });
+}
+function telaMala(etapa, abertura, depois, area){
+  moldura('<div class="card">'+(abertura||'')+'<h2>'+primeiroNome()+', como é a sua mala?</h2>'+
+    '<div class="opts" role="radiogroup">'+MALAS.map(function(o){ return '<button class="opt" role="radio" aria-checked="false" data-v="'+o+'">'+o+'</button>'; }).join("")+
+    '</div><button class="btn" id="seguir" disabled>Registrar ocorrência</button></div>', etapa, area);
+  var escolha=null;
+  escolher(".opt",function(v){ escolha=v; $("#seguir").disabled=false; });
+  $("#seguir").onclick=function(){ S.mala=escolha; salvar(); depois(); };
+}
+function telaHorarios(etapa, titulo, lista, depois, area, sub){
+  moldura('<div class="card"><h2>'+titulo+'</h2><p class="muted">'+(sub||('Retirada no balcão da '+CONFIG.balcao+'.'))+'</p>'+
+    '<div class="opts" role="radiogroup">'+lista.map(function(h){ return '<button class="opt" role="radio" aria-checked="false" data-v="'+h+'"><span>'+h+'</span><small>disponível</small></button>'; }).join("")+
+    '</div><button class="btn" id="seguir" disabled>Agendar retirada</button></div>', etapa, area);
+  var escolha=null;
+  escolher(".opt",function(v){ escolha=v; $("#seguir").disabled=false; });
+  $("#seguir").onclick=function(){ S.horario=escolha; salvar(); depois(escolha); };
+}
+function comprovante(){
+  return '<div class="premio"><span class="brilho"></span>'+PREMIO+'</div>'+
+    '<div class="ticket"><div class="top">Etiqueta de bagagem <span>DSC 2027</span></div><dl>'+
+    '<dt>Passageiro(a)</dt><dd>'+esc(S.nome)+'</dd><dt>Mala</dt><dd>'+esc(S.mala||MALAS[0])+'</dd>'+
+    '<dt>Etiqueta</dt><dd>'+CONFIG.codigo+'</dd><dt>Retirada</dt><dd>'+esc(S.horario||"15h30")+', '+CONFIG.balcao+'</dd>'+
+    '<dt>Nº da sorte</dt><dd class="sorte">'+numeroSorte()+'</dd></dl></div>';
+}
+
+/* ==========================================================
+   TELAS
+   ========================================================== */
+var TELAS = {};
+
+function titulo(){
+  return '<div class="titulo"><span class="t1">KICKOFF DSC 2027</span><span class="t2">Destino: Cliente</span><span class="t3">O resgate da bagagem</span></div>';
+}
+
+/* ---------- abertura: avião voando ---------- */
+TELAS.abertura = function(){
+  jogoEl.hidden=true; objetivoEl.hidden=true; abrirPainel(null);
+  moldura('<div class="ceu" aria-hidden="false"><span class="nuvem n1"></span><span class="nuvem n2"></span><span class="nuvem n3"></span><span class="nuvem n4"></span>'+
+    '<div class="aviao">'+aviaoSVG()+'</div></div>'+titulo()+
+    '<div class="card"><span class="chip">Voo DSC27 · Portão Cliente</span><h1>Retire sua bagagem e ganhe um número da sorte</h1>'+
+    '<p>Você acabou de pousar, mas sua mala não apareceu na esteira. Passe pelos balcões do aeroporto, carimbe os 4 selos do passaporte e resgate sua bagagem.</p>'+
+    '<div class="passos">'+NOMES_ETAPA.map(function(n,i){ return '<div><i>'+ICONES_ETAPA[i]+'</i>'+n+'</div>'; }).join("")+'</div>'+
+    '<button class="btn ouro" id="embarcar">✈️ Embarcar</button><p class="dica">🔊 Aumente o volume: o jogo tem trilha sonora.</p></div>');
+  $("#embarcar").onclick=function(){ Som.tocar("decolagem"); S.tela="inicio"; salvar(); TELAS.inicio(); };
+};
+
+/* ---------- nome ---------- */
+TELAS.inicio = function(){
+  jogoEl.hidden=true; objetivoEl.hidden=true; abrirPainel(null);
+  Som.tocar("decolagem");
+  var vit=[0,2,6,1,5].map(function(i){ return '<span>'+boneco(AVATARES[i])+'</span>'; }).join("");
+  moldura('<div class="titulo"><span class="mini-aviao" aria-hidden="true">✈️</span></div>'+titulo()+'<div class="vitrine">'+vit+'</div>'+
+    '<div class="card"><span class="chip">Check-in</span><h2>Como você se chama?</h2>'+
+    '<div class="field"><label for="nome">Nome do passageiro(a)</label><input id="nome" autocomplete="name" maxlength="60" placeholder="Seu nome"></div>'+
+    '<button class="btn ouro" id="comecar" disabled>Escolher meu viajante</button></div>');
+  var inp=$("#nome"), btn=$("#comecar");
+  if(S.nome){ inp.value=S.nome; btn.disabled = S.nome.length<2; }
+  inp.oninput=function(){ btn.disabled = inp.value.trim().length<2; };
+  inp.onkeydown=function(e){ if(e.key==="Enter" && !btn.disabled) btn.click(); };
+  btn.onclick=function(){ S.nome = inp.value.trim().slice(0,60); salvar(); TELAS.avatar(); };
+};
+
+/* ---------- escolha do avatar ---------- */
+TELAS.avatar = function(){
+  var escolha = S.avatar;
+  moldura(titulo()+'<div class="card"><h2>'+primeiroNome()+', escolha seu viajante</h2>'+
+    '<div class="avatares" role="radiogroup" aria-label="Viajantes">'+AVATARES.map(function(a,i){
+      return '<button class="av'+(i===escolha?' sel':'')+'" role="radio" aria-checked="'+(i===escolha)+'" data-i="'+i+'">'+boneco(a)+'<span>'+a.nome+'</span></button>'; }).join("")+'</div>'+
+    '<div class="preview" id="prev"'+(escolha==null?' hidden':'')+'></div>'+
+    '<button class="btn ouro" id="entrar"'+(escolha==null?' disabled':'')+'>Pousar no aeroporto</button>'+
+    '<button class="link" id="voltar">Voltar</button></div>');
+  function prev(){ if(escolha==null) return; var p=$("#prev"); p.hidden=false; p.innerHTML=boneco(AVATARES[escolha])+'<p><b>'+primeiroNome()+' · '+AVATARES[escolha].nome+'</b><br><span class="muted">Pronto(a) para desembarcar e buscar a mala.</span></p>'; }
+  prev();
+  $$(".av").forEach(function(b){ b.onclick=function(){
+    $$(".av").forEach(function(x){ x.classList.remove("sel"); x.setAttribute("aria-checked","false"); });
+    b.classList.add("sel"); b.setAttribute("aria-checked","true"); escolha=+b.getAttribute("data-i"); $("#entrar").disabled=false; prev(); }; });
+  $("#voltar").onclick=function(){ TELAS.inicio(); };
+  $("#entrar").onclick=function(){
+    S.avatar=escolha; salvar();
+    carregando("Pousando no aeroporto...", 1400, function(){
+      var forcada = S.jornada;
+      api({acao:"entrar",nome:S.nome,teste:S.teste,jornada:forcada,avatar:AVATARES[escolha].nome}).then(function(r){
+        if(r && r.jornada && JORNADAS.indexOf(r.jornada)>=0){ S.id=r.id; S.jornada = forcada || r.jornada; S.numero = r.numero!=null ? r.numero : null; }
+        else { S.id = "L"+Math.random().toString(36).slice(2,9); S.jornada = forcada || JORNADAS[Math.floor(Math.random()*5)]; }
+        if(S.numero==null) S.numero = 100+Math.floor(Math.random()*900);
+        S.inicio = agora(); S.local="entrada"; salvar();
+        entrarNoTerminal();
+        irPara(S.jornada+"1");
+      });
+    });
+  };
+};
+function entrarNoTerminal(){
+  jogoEl.hidden=false;
+  if(!document.getElementById("avatar")) construirMapa();
+  posicionarAvatar(pontoDe(S.local));
+  atualizarHUD(); atualizarMapa();
+  Som.tocar("aeroporto");
+}
+
+/* ---------- Jornada A: experiência ideal (empatia, dono do problema, resolve no primeiro contato) ---------- */
+ETAPA.A1=1; TELAS.A1=function(){
+  telaMala(1,'<div class="msg ok">Sinto muito pelo transtorno, '+primeiroNome()+'. Já encontrei seu voo aqui e vou acompanhar seu caso até a mala chegar.</div>',
+    function(){ aviso("Ocorrência registrada. Próximo: confirmar a etiqueta (leva 10 segundos)."); irPara("A2"); });
+};
+ETAPA.A2=2; TELAS.A2=function(){
+  moldura('<div class="card"><div class="msg ok">Boa notícia: já localizamos sua mala. Ela ficou na conexão e chega no próximo voo.</div>'+
+    '<h2>Sua etiqueta de bagagem</h2><div class="code">'+CONFIG.codigo+'</div>'+
+    '<p class="muted">É o mesmo código do seu cartão de embarque. Não precisa anotar: ele vai no seu comprovante.</p>'+
+    '<button class="btn" id="validar">Confirmar etiqueta</button></div>',2);
+  $("#validar").onclick=function(){ carregando("Confirmando a etiqueta...",1200,function(){ aviso("Etiqueta "+CONFIG.codigo+" confirmada."); irPara("A3"); },2); };
+};
+ETAPA.A3=3; TELAS.A3=function(){
+  telaHorarios(3,"Quando você quer retirar sua mala?",["15h15","15h30","15h45"],function(h){ aviso("Agendado para "+h+", "+CONFIG.balcao+". Avisamos assim que a mala chegar."); irPara("A4"); },null,
+    "Retirada no balcão da "+CONFIG.balcao+". Se preferir, entregamos no seu hotel sem custo.");
+};
+ETAPA.A4=4; TELAS.A4=function(){
+  moldura('<div class="card"><div class="msg ok">Tudo certo, '+primeiroNome()+'! Sua mala chegou e está com você.</div>'+comprovante()+
+    '<p>Você não precisa fazer mais nada. Obrigado pela paciência e boa estadia!</p><button class="btn" id="ok">Concluir</button></div>',4);
+  $("#ok").onclick=fimDoFluxo;
+};
+
+/* ---------- Jornada B: pequeno atrito ---------- */
+ETAPA.B1=1; TELAS.B1=function(){ telaMala(1,'<p class="muted">Preencha os dados da ocorrência.</p>',function(){ irPara("B1b"); }); };
+ETAPA.B1b=1; TELAS.B1b=function(){
+  moldura('<div class="card"><h2>Para sua segurança, confirme seu nome completo</h2>'+
+    '<div class="field"><label for="nc">Nome e sobrenome, como no cartão de embarque</label><input id="nc" autocomplete="name" maxlength="80"></div><div id="m"></div>'+
+    '<button class="btn" id="seguir">Confirmar</button></div>',1);
+  $("#seguir").onclick=function(){
+    var v=$("#nc").value.trim();
+    if(v.split(/\s+/).length<2){ tentativa(); $("#m").innerHTML='<div class="msg err">Digite nome e sobrenome. Exemplo: Maria Souza.</div>'; return; }
+    aviso("Ocorrência registrada."); irPara("B2");
+  };
+};
+ETAPA.B2=2; TELAS.B2=function(){
+  var n=0;
+  moldura('<div class="card"><h2>Informe o código da etiqueta</h2><p>Seu código é <b>'+CONFIG.codigo+'</b>, impresso no cartão de embarque. Digite-o abaixo.</p>'+
+    '<div class="field"><label for="cod">Código da etiqueta</label><input id="cod" autocapitalize="characters" autocomplete="off" maxlength="20"></div><div id="m"></div>'+
+    '<button class="btn" id="validar">Rastrear mala</button></div>',2);
+  $("#validar").onclick=function(){
+    var v=$("#cod").value.toUpperCase().replace(/\s/g,""); n++; tentativa();
+    carregando("Rastreando...",900,function(){
+      if(n===1 || v.indexOf("2027")<0){
+        TELAS.B2.reabrir('Não reconhecemos o código. Ele tem 4 números depois do hífen (DSC-0000). Confira e tente de novo.', v, n);
+      } else { aviso("Mala localizada."); irPara("B3"); }
+    },2);
+  };
+};
+TELAS.B2.reabrir=function(texto, valor, n){
+  TELAS.B2(); $("#cod").value=valor; $("#m").innerHTML='<div class="msg err">'+texto+'</div>';
+  $("#validar").onclick=function(){
+    var v=$("#cod").value.toUpperCase().replace(/\s/g,""); tentativa();
+    carregando("Rastreando...",900,function(){ if(v.indexOf("2027")<0){ TELAS.B2.reabrir("O código não confere. Use o código mostrado acima: "+CONFIG.codigo+".", v, n+1); } else { aviso("Mala localizada."); irPara("B3"); } },2);
+  };
+};
+ETAPA.B3=3; TELAS.B3=function(){ telaHorarios(3,"Quando você quer retirar sua mala?",["15h15","15h30","15h45"],function(){ carregando("Agendando...",1000,function(){ irPara("B3b"); },3); }); };
+ETAPA.B3b=3; TELAS.B3b=function(){
+  var alt = S.horario==="15h45" ? "16h00" : "15h45";
+  moldura('<div class="card"><div class="msg warn">O horário das '+esc(S.horario)+' acabou de lotar.</div>'+
+    '<h2>Separamos '+alt+' para você. Pode ser?</h2><button class="btn" id="sim">Sim, pode ser</button><button class="btn sec" id="nao">Prefiro outro horário</button></div>',3);
+  $("#sim").onclick=function(){ S.horario=alt; salvar(); aviso("Agendado para "+alt+"."); irPara("B4"); };
+  $("#nao").onclick=function(){ tentativa(); telaHorarios(3,"Horários disponíveis",["16h00","16h15"],function(h){ aviso("Agendado para "+h+"."); irPara("B4"); }); };
+};
+ETAPA.B4=4; TELAS.B4=function(){
+  moldura('<div class="card"><h2>Liberando sua mala</h2><p class="muted">Leva cerca de 20 segundos. Pode deixar esta tela aberta.</p><div class="prog"><i id="pb"></i></div></div>',4);
+  var t0=agora(), tot=20000;
+  (function tick(){ var p=Math.min(1,(agora()-t0)/tot); var el=$("#pb"); if(el) el.style.width=(p*100)+"%"; if(p<1) later(tick,500); else TELAS.B4fim(); })();
+};
+TELAS.B4fim=function(){
+  moldura('<div class="card"><div class="msg ok">Pronto, '+primeiroNome()+'! Sua mala foi liberada.</div>'+comprovante()+'<button class="btn" id="ok">Concluir</button></div>',4);
+  $("#ok").onclick=fimDoFluxo;
+};
+
+/* ---------- Jornada C: muitos atritos, com resolução ---------- */
+ETAPA.C1=1; TELAS.C1=function(){ telaMala(1,'<p class="muted">Preencha o formulário de ocorrência.</p>',function(){ aviso("Ocorrência registrada."); irPara("C2"); }); };
+ETAPA.C2=2; TELAS.C2=function(){
+  moldura('<div class="card"><h2>Rastreio da bagagem</h2><p>Informe o localizador da reserva (PNR) enviado por e-mail.</p>'+
+    '<div class="field"><label for="cod">Localizador da reserva</label><input id="cod" autocomplete="off" maxlength="30"></div>'+
+    '<button class="link" id="onde">Onde encontro o localizador?</button><div id="ajudaTxt"></div><div id="m"></div>'+
+    '<button class="btn" id="validar">Rastrear</button></div>',2);
+  $("#onde").onclick=function(){ pediuAjuda(); $("#ajudaTxt").innerHTML='<div class="msg info">O localizador é o código recebido no momento da compra da passagem.</div>'; };
+  $("#validar").onclick=function(){
+    tentativa(); var n=(S.c2n||0)+1; S.c2n=n; salvar();
+    carregando("Rastreando...",1500,function(){
+      if(n<2){ TELAS.C2(); $("#m").innerHTML='<div class="msg err">Localizador inválido. Verifique e tente novamente.</div>'; }
+      else carregando("Não foi possível localizar. Transferindo sua solicitação para a companhia aérea...",2800,function(){ irPara("C2b"); },2);
+    },2);
+  };
+};
+ETAPA.C2b=2; TELAS.C2b=function(){
+  moldura('<div class="card"><span class="chip">Companhia Aérea</span><h2>Olá! Recebemos sua solicitação</h2>'+
+    '<p>Ela foi transferida pelo balcão de rastreio. Para darmos continuidade, informe novamente seu nome e a descrição da sua mala.</p>'+
+    '<div class="field"><label for="n2">Nome completo</label><input id="n2" autocomplete="name" maxlength="80"></div>'+
+    '<div class="field"><label for="p2">Descrição da mala</label><select id="p2"><option value="">Selecione</option>'+MALAS.map(function(m){ return '<option>'+m+'</option>'; }).join("")+'</select></div>'+
+    '<div id="m"></div><button class="btn" id="enviar">Enviar</button></div>',2,"Companhia Aérea");
+  $("#enviar").onclick=function(){
+    if($("#n2").value.trim().length<2 || !$("#p2").value){ tentativa(); $("#m").innerHTML='<div class="msg err">Preencha todos os campos.</div>'; return; }
+    S.mala=$("#p2").value; salvar();
+    carregando("Localizando sua mala...",2200,function(){ aviso("Mala localizada pela companhia aérea."); irPara("C3"); },2,"Companhia Aérea");
+  };
+};
+ETAPA.C3=3; TELAS.C3=function(){ telaHorarios(3,"Quando você quer retirar sua mala?",["15h15","15h30","15h45"],function(){ irPara("C3b"); }); };
+ETAPA.C3b=3; TELAS.C3b=function(){
+  moldura('<div class="card"><div class="msg ok">Retirada agendada para '+esc(S.horario)+', '+CONFIG.balcao+'.</div>'+
+    '<div id="ban"></div><button class="btn" id="seguir">Continuar</button></div>',3);
+  function mostrar(){
+    if($("#ban").innerHTML) return;
+    $("#ban").innerHTML='<div class="banner"><b>Aviso de Achados e Perdidos</b><span>Sua mala ainda consta como não localizada. Atualize os dados para não perder o prazo de retirada.</span><button class="btn" id="rev">Atualizar dados</button></div>';
+    $("#rev").onclick=function(){ irPara("C3c"); };
+  }
+  later(mostrar,4000);
+  $("#seguir").onclick=function(){ tentativa(); mostrar(); aviso("Não é possível continuar: bagagem com pendência."); };
+};
+ETAPA.C3c=3; TELAS.C3c=function(){
+  moldura('<div class="card"><span class="chip">Achados e Perdidos</span><h2>Não localizamos as informações enviadas anteriormente</h2>'+
+    '<p>Informe novamente o horário escolhido e a descrição da mala.</p>'+
+    '<div class="field"><label for="h3">Horário</label><select id="h3"><option value="">Selecione</option><option>15h15</option><option>15h30</option><option>15h45</option></select></div>'+
+    '<div class="field"><label for="p3">Descrição da mala</label><select id="p3"><option value="">Selecione</option>'+MALAS.map(function(m){ return '<option>'+m+'</option>'; }).join("")+'</select></div>'+
+    '<div id="m"></div><button class="btn" id="enviar">Enviar</button></div>',3,"Achados e Perdidos");
+  $("#enviar").onclick=function(){
+    if(!$("#h3").value || !$("#p3").value){ tentativa(); $("#m").innerHTML='<div class="msg err">Preencha todos os campos.</div>'; return; }
+    S.horario=$("#h3").value; S.mala=$("#p3").value; salvar();
+    carregando("Verificando com Achados e Perdidos...",3500,function(){ irPara("C4"); },3,"Achados e Perdidos");
+  };
+};
+ETAPA.C4=4; TELAS.C4=function(){
+  moldura('<div class="card"><h2>'+primeiroNome()+', pedimos desculpas</h2>'+
+    '<p>Duas equipes não estavam com a mesma informação, e você recebeu mensagens contraditórias. Já resolvemos.</p>'+
+    '<div class="msg ok">Sua mala está garantida: '+esc(S.horario)+', '+CONFIG.balcao+'.</div>'+comprovante()+
+    '<p>Você não precisa fazer mais nada.</p><button class="btn" id="ok">Concluir</button></div>',4);
+  $("#ok").onclick=fimDoFluxo;
+};
+
+/* ---------- Jornada D: preso no SLA ---------- */
+ETAPA.D1=1; TELAS.D1=function(){ telaMala(1,'<p class="muted">Preencha os dados da ocorrência.</p>',function(){ aviso("Ocorrência registrada."); irPara("D2"); }); };
+ETAPA.D2=2; TELAS.D2=function(){
+  moldura('<div class="card"><h2>Sua etiqueta de bagagem</h2><div class="code">'+CONFIG.codigo+'</div><button class="btn" id="validar">Confirmar etiqueta</button></div>',2);
+  $("#validar").onclick=function(){ carregando("Confirmando...",1300,function(){ irPara("D2b"); },2); };
+};
+ETAPA.D2b=2; TELAS.D2b=function(){
+  moldura('<div class="card"><div class="msg ok">Etiqueta confirmada.</div><p>Sua ocorrência será tratada pela equipe responsável.</p><button class="btn" id="seguir">Continuar</button></div>',2);
+  $("#seguir").onclick=function(){ irPara("D3"); };
+};
+ETAPA.D3=3; TELAS.D3=function(){ telaHorarios(3,"Quando você quer retirar sua mala?",["15h15","15h30","15h45"],function(){ carregando("Confirmando sua retirada...",4500,function(){ irPara("D3b"); },3); }); };
+ETAPA.D3b=3; TELAS.D3b=function(){
+  var n=S.d3n||0;
+  var texto = n===0 ? "Não foi possível confirmar sua retirada. Protocolo #"+CONFIG.protocolo+" aberto." : "Já existe uma solicitação em andamento para esta bagagem.";
+  moldura('<div class="card"><div class="msg err">'+texto+'</div><button class="btn" id="tentar">Tentar novamente</button>'+
+    (n>=1?'<button class="btn sec" id="atend">Falar com a Central de Atendimento</button>':'')+'</div>',3);
+  $("#tentar").onclick=function(){ tentativa(); S.d3n=n+1; salvar(); carregando("Confirmando sua retirada...",3000,function(){ TELAS.D3b(); },3); };
+  var a=$("#atend"); if(a) a.onclick=function(){ pediuAjuda(); carregando("Conectando à Central de Atendimento...",2500,function(){ irPara("D4"); },3); };
+};
+ETAPA.D4=4; TELAS.D4=function(){
+  if(!S.slaInicio){ S.slaInicio=agora(); salvar(); }
+  var etapas=["Ocorrência registrada","Em análise","Encaminhada","Aguardando área responsável"];
+  function desenhar(){
+    var min=Math.floor((agora()-S.slaInicio)/60000);
+    var atual=Math.min(etapas.length-1, min+1);
+    var lista=etapas.map(function(e,i){ return '<li class="'+(i<atual?"done":(i===atual?"now":""))+'">'+e+'</li>'; }).join("");
+    var t=$("#tl"); if(t) t.innerHTML=lista;
+    var u=$("#upd"); if(u) u.textContent = "Última atualização: há "+((agora()-S.slaInicio)%60000<5000?"poucos segundos":Math.floor(((agora()-S.slaInicio)%60000)/1000)+" segundos");
+  }
+  moldura('<div class="card"><span class="chip">Protocolo #'+CONFIG.protocolo+'</span><h2>Sua solicitação foi registrada com sucesso</h2>'+
+    '<p>Prazo de atendimento: até 5 dias úteis. Aguarde o contato da equipe responsável.</p>'+
+    '<ul class="timeline" id="tl"></ul><p class="muted" id="upd"></p>'+
+    '<button class="btn sec" id="atual">Atualizar status</button>'+
+    '<div class="field"><label for="msgsla">Enviar mensagem para a central</label><textarea id="msgsla" maxlength="300" placeholder="Escreva sua mensagem"></textarea></div>'+
+    '<div id="m"></div><button class="btn" id="enviar">Enviar mensagem</button></div>',4,"Central de Atendimento");
+  desenhar();
+  (function loop(){ desenhar(); later(loop,5000); })();
+  $("#atual").onclick=function(){ tentativa(); var b=$("#atual"); b.disabled=true; b.textContent="Atualizando...";
+    setTimeout(function(){ b.disabled=false; b.textContent="Atualizar status"; aviso("Sua solicitação está em andamento. Não é necessário abrir um novo chamado."); },2000); };
+  $("#enviar").onclick=function(){ if(!$("#msgsla").value.trim()) return; pediuAjuda(); $("#msgsla").value="";
+    $("#m").innerHTML='<div class="msg info">Mensagem recebida. Ela será anexada ao protocolo #'+CONFIG.protocolo+'.</div>'; };
+};
+
+/* ---------- Jornada E: ruptura acumulada (quase não começa) ---------- */
+ETAPA.E1=1; TELAS.E1=function(){
+  var n=S.e1n||0;
+  var liberaRecuperar = n>=3 || (agora()-S.inicio)>210000;
+  var erro = n===0 ? "" : (n<3 ? '<div class="msg err">Verifique os dados informados.</div>' : '<div class="msg err">Já existe uma ocorrência para esta bagagem. Acesse pela opção Recuperar protocolo.</div>');
+  moldura('<div class="card"><h2>Identificação da ocorrência</h2><p>Para continuar, informe o número do RIB (Registro de Irregularidade de Bagagem).</p>'+
+    '<div class="field"><label for="idp">Número do RIB</label><input id="idp" autocomplete="off" maxlength="30"></div>'+erro+
+    '<button class="btn" id="seguir">Continuar</button><button class="link" id="ajuda">Ajuda</button>'+
+    (liberaRecuperar?'<button class="link" id="rec">Recuperar protocolo</button>':'')+'</div>',1);
+  $("#seguir").onclick=function(){ tentativa(); S.e1n=n+1; salvar(); carregando("Verificando...",1400,function(){ TELAS.E1(); },1); };
+  $("#ajuda").onclick=function(){ pediuAjuda(); irPara("Eajuda"); };
+  var r=$("#rec"); if(r) r.onclick=function(){ irPara("Erec"); };
+  if(!liberaRecuperar) later(function(){ TELAS.E1(); }, Math.max(1000, 210000-(agora()-S.inicio)));
+};
+ETAPA.Eajuda=1; TELAS.Eajuda=function(){
+  var faq=[["Posso levar líquidos na bagagem de mão?","Sim, em frascos de até 100 ml, dentro de embalagem plástica transparente."],
+    ["Qual o limite de peso da bagagem despachada?","Consulte as regras da sua tarifa no site da companhia aérea."],
+    ["Como faço o check-in on-line?","O check-in abre 48 horas antes do voo, pelo site ou aplicativo."],
+    ["Animais podem viajar na cabine?","Sim, conforme regras de peso e tamanho da caixa de transporte."]];
+  moldura('<div class="card"><h2>Perguntas frequentes</h2>'+faq.map(function(f){ return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'; }).join("")+
+    '<p class="muted">Não encontrou sua dúvida? Consulte as perguntas frequentes.</p><button class="btn sec" id="voltar">Voltar</button></div>',1,"Informações");
+  $("#voltar").onclick=function(){ irPara("E1"); };
+};
+ETAPA.Erec=1; TELAS.Erec=function(){
+  moldura('<div class="card"><h2>Recuperar protocolo</h2><p>Informe seu nome completo e o e-mail cadastrado na reserva.</p>'+
+    '<div class="field"><label for="rn">Nome completo</label><input id="rn" autocomplete="name" maxlength="80"></div>'+
+    '<div class="field"><label for="re">E-mail da reserva</label><input id="re" type="email" autocomplete="email" maxlength="80"></div>'+
+    '<div id="m"></div><button class="btn" id="enviar">Enviar</button></div>',1);
+  $("#enviar").onclick=function(){
+    if($("#rn").value.trim().length<2 || !/.+@.+\..+/.test($("#re").value)){ tentativa(); $("#m").innerHTML='<div class="msg err">Verifique os dados informados.</div>'; return; }
+    carregando("Enviando solicitação...",4000,function(){ irPara("Erec2"); },1);
+  };
+};
+ETAPA.Erec2=1; TELAS.Erec2=function(){
+  if(!S.recInicio){ S.recInicio=agora(); salvar(); }
+  var total=120000;
+  moldura('<div class="card"><div class="msg info">Solicitação recebida. Em até 2 minutos você receberá o número do seu protocolo.</div>'+
+    '<p class="center" style="font-size:28px;font-weight:600;font-variant-numeric:tabular-nums" id="cd">2:00</p><button class="btn" id="seguir" disabled>Já recebi o protocolo</button></div>',1);
+  (function tick(){
+    var rest=total-(agora()-S.recInicio);
+    if(rest<=0){ irPara("Erec3"); return; }
+    var s=Math.ceil(rest/1000); $("#cd").textContent=Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); later(tick,1000);
+  })();
+};
+ETAPA.Erec3=1; TELAS.Erec3=function(){
+  moldura('<div class="card"><div class="msg ok">Protocolo recuperado.</div><p>Você receberá o código de rastreio em instantes.</p><button class="btn" id="seguir">Continuar</button></div>',1);
+  $("#seguir").onclick=function(){ irPara("E2"); };
+};
+ETAPA.E2=2; TELAS.E2=function(msg){
+  moldura('<div class="card"><h2>Rastreio</h2><p>Informe o código de rastreio enviado para você.</p>'+
+    '<div class="field"><label for="cv">Código de rastreio</label><input id="cv" autocomplete="one-time-code" maxlength="20"></div>'+
+    (msg?'<div class="msg err">'+msg+'</div>':'')+'<button class="btn" id="validar">Rastrear</button><button class="link" id="reenv">Reenviar código</button></div>',2);
+  $("#validar").onclick=function(){ tentativa(); carregando("Rastreando...",1800,function(){ TELAS.E2("Código expirado. Solicite um novo código."); },2); };
+  $("#reenv").onclick=function(){ pediuAjuda(); aviso("Aguarde até 15 minutos antes de solicitar novamente."); };
+};
+
+/* ---------- espera comum (quem conclui antes do tempo) ---------- */
+TELAS.espera=function(){
+  var topo = S.concluiu
+    ? '<div class="premio"><span class="brilho"></span>'+PREMIO+'</div><div class="titulo"><span class="t1">4 CARIMBOS NO PASSAPORTE</span></div>'
+    : '<div class="titulo"><span class="mini-aviao" aria-hidden="true">✈️</span></div>';
+  moldura(topo+'<div class="card"><h2>Aguarde o desembarque de todos</h2><div class="prog"><i id="pb"></i></div>'+
+    '<p class="muted">Fique nesta tela. Por favor, ainda não comente sua experiência com os colegas.</p>'+
+    '<div class="field"><label for="fr">Enquanto isso: como foi, em uma frase?</label><textarea id="fr" maxlength="200"></textarea></div>'+
+    '<div id="m"></div><button class="btn sec" id="salvarFrase">Enviar frase</button></div>');
+  $("#fr").value=S.frase||"";
+  $("#salvarFrase").onclick=function(){ S.frase=$("#fr").value.trim(); salvar(); $("#m").innerHTML='<div class="msg ok">Obrigado! Aguarde as instruções do facilitador.</div>'; };
+  (function tick(){ var el=$("#pb"); if(!el) return; var tot=CONFIG.minutosDeJogo*60000; var ini=S.fimFluxo||S.inicio;
+    var p=Math.min(1,(agora()-ini)/Math.max(1,(S.inicio+tot)-ini)); el.style.width=(p*100)+"%"; later(tick,1000); })();
+  if(S.concluiu && !S.festejou){ S.festejou=true; salvar(); confete(); }
+};
+
+/* ---------- pesquisa final ---------- */
+TELAS.pesquisa=function(){
+  var R={sat:null,esf:null,prox:null,tent:null};
+  function escala(id,de,ate,cls){ var h='<div class="scale '+(cls||"")+'" id="'+id+'" role="radiogroup">'; for(var i=de;i<=ate;i++) h+='<button role="radio" aria-checked="false" data-v="'+i+'">'+i+'</button>'; return h+'</div>'; }
+  function opcoes(id,lista){ return '<div class="opts" id="'+id+'" role="radiogroup">'+lista.map(function(o){ return '<button class="opt" role="radio" aria-checked="false" data-v="'+o+'">'+o+'</button>'; }).join("")+'</div>'; }
+  moldura('<div class="card"><span class="chip">Tempo encerrado</span><h2>Antes de liberar seu número da sorte: 4 perguntas rápidas</h2>'+
+    '<div class="q"><label>1. De 0 a 10, como você avalia sua experiência para recuperar sua bagagem?</label>'+escala("sat",0,10)+'<div class="ends"><span>Péssima</span><span>Excelente</span></div></div>'+
+    '<div class="q"><label>2. Quanto esforço você precisou fazer?</label>'+escala("esf",1,7,"s7")+'<div class="ends"><span>Muito baixo</span><span>Muito alto</span></div></div>'+
+    '<div class="q"><label>3. Você sabe qual é o próximo passo para receber sua mala?</label>'+opcoes("prox",["Sim","Não","Não tenho certeza"])+'</div>'+
+    '<div class="q"><label>4. Se fosse uma companhia aérea real, você voaria com ela de novo ou procuraria outra?</label>'+opcoes("tent",["Voaria de novo","Procuraria outra"])+'</div>'+
+    '<div class="q"><label for="pal">Em uma palavra, como você se sentiu? (opcional)</label><input id="pal" maxlength="30"></div>'+
+    '<button class="btn" id="enviar" disabled>Enviar e ver meu número da sorte</button></div>');
+  function ligar(id,chave){ $$("#"+id+" [data-v]").forEach(function(b){ b.onclick=function(){ $$("#"+id+" [data-v]").forEach(function(x){x.classList.remove("sel");x.setAttribute("aria-checked","false");}); b.classList.add("sel"); b.setAttribute("aria-checked","true"); R[chave]=b.getAttribute("data-v"); $("#enviar").disabled = !(R.sat!=null&&R.esf!=null&&R.prox&&R.tent); }; }); }
+  ligar("sat","sat"); ligar("esf","esf"); ligar("prox","prox"); ligar("tent","tent");
+  $("#enviar").onclick=function(){
+    S.respostas={satisfacao:+R.sat,esforco:+R.esf,sabe_proximo:R.prox,tentaria:R.tent,palavra:$("#pal").value.trim().slice(0,30)};
+    salvar(); enviarResultado(); irPara("fim");
+  };
+};
+function enviarResultado(){
+  if(S.enviado) return;
+  var dados={acao:"concluir",id:S.id,nome:S.nome,jornada:S.jornada,teste:S.teste,inicio:S.inicio,numero:S.numero,
+    segundos:Math.round(((S.fimFluxo||agora())-S.inicio)/1000),etapa_max:S.etapaMax,concluiu:S.concluiu,
+    tentativas:S.tentativas,ajuda:S.ajuda,frase:S.frase,respostas:S.respostas};
+  api(dados).then(function(r){ if(r && r.ok){ S.enviado=true; salvar(); } });
+}
+TELAS.fim=function(){
+  moldura('<div class="vitrine"><span>'+meuBoneco()+'</span></div>'+
+    '<div class="card center"><h1>Obrigado, '+primeiroNome()+'!</h1>'+
+    (S.concluiu?'<p>Você resgatou sua bagagem. Aqui está o seu número da sorte:</p>':'<p>Sua mala não chegou a tempo, mas sua participação vale um número da sorte:</p>')+
+    '<div class="etiqueta"><small>Seu número da sorte</small><b>'+numeroSorte()+'</b><span>'+esc(S.nome)+' · Voo DSC27</span></div>'+
+    '<p class="muted">Guarde este número (vale um print da tela). O sorteio acontece ao final da dinâmica. Aguarde o facilitador: a conversa vai começar.</p></div>');
+  if(!S.festejouFim){ S.festejouFim=true; salvar(); confete(); Som.plim(); }
+};
+
+/* ==========================================================
+   ÁREA DO FACILITADOR  (abrir com #facilitador no fim do link)
+   ========================================================== */
+function telaFacilitador(){
+  app.classList.add("wide");
+  var conectado=!!CONFIG.backendUrl;
+  app.innerHTML='<div class="brand"><span class="logo" aria-hidden="true">✈</span><div><b>Destino: Cliente</b><small>Área do facilitador · Kickoff DSC 2027</small></div></div>'+
+   '<div class="card"><h2>Painel da revelação</h2>'+
+   (conectado?'<p class="muted">Dados do evento, sem nomes e sem as sessões de teste.</p><div class="wrap" id="painelDados"><p class="muted">Carregando...</p></div><button class="btn sec" id="atualizar">Atualizar painel</button>'
+             :'<div class="msg warn">Modo local: o jogo funciona, mas o sorteio de jornadas é aleatório simples, o número da sorte é gerado em cada aparelho (pode repetir) e as respostas ficam só no aparelho. Para ter 14 pessoas por jornada, números únicos e este painel, conecte a planilha (passo 2 abaixo).</div>')+
+   '</div>'+
+   '<div class="card"><h2>Sorteio do número da sorte</h2>'+
+   (conectado?'<p class="muted">Sorteia entre quem entrou no jogo (sem as sessões de teste). Um número sorteado não sai de novo neste computador.</p><div class="sorteado" id="sorteado">–</div><button class="btn ouro" id="sortear">Sortear número</button><button class="link" id="limparSorteio">Limpar números já sorteados</button>'
+             :'<div class="msg warn">Disponível quando a planilha estiver conectada.</div>')+
+   '</div>'+
+   '<div class="card"><h2>Testar cada jornada</h2><p class="muted">Abre a jornada escolhida neste aparelho, em modo teste (não conta no painel).</p><div class="opts" id="testes">'+
+   JORNADAS.map(function(j){ return '<button class="opt" data-j="'+j+'"><span>Jornada '+j+'</span><small>'+NOMES_JORNADA[j]+'</small></button>'; }).join("")+
+   '</div></div>'+
+   '<div class="card"><h2>Como colocar no ar</h2><ol class="how">'+
+   '<li>Publique este arquivo em um endereço público (GitHub Pages, Netlify Drop ou Google Sites). É esse endereço que vira o QR Code.</li>'+
+   '<li>Recomendado: crie a planilha com o script <code>backend-planilha.gs</code> e cole o endereço dele em <code>backendUrl</code>, no início do arquivo. Isso garante 14 pessoas por jornada e números da sorte únicos.</li>'+
+   '<li>Antes do evento, rode a função <code>zerarEvento</code> na planilha para apagar os testes e reiniciar a numeração.</li>'+
+   '<li>Gere o QR Code do endereço e projete. No online, envie o mesmo link no chat.</li>'+
+   '<li>Durante o jogo, abra esta área no notebook do facilitador (endereço + <code>#facilitador</code>).</li></ol>'+
+   '<p class="muted">Tempo de jogo configurado: '+CONFIG.minutosDeJogo+' minutos, contados a partir do pouso no aeroporto (depois de escolher o viajante).</p></div>';
+  $$("#testes [data-j]").forEach(function(b){ b.onclick=function(){
+    modoFacilitador=false; S=novoEstado(); S.teste=true; S.jornada=b.getAttribute("data-j"); salvar();
+    app.classList.remove("wide"); location.hash="teste"; TELAS.abertura(); }; });
+  if(conectado){
+    document.getElementById("atualizar").onclick=carregarPainel; carregarPainel();
+    document.getElementById("sortear").onclick=sortear;
+    document.getElementById("limparSorteio").onclick=function(){ try{ localStorage.removeItem("dc_sorteados"); }catch(e){} document.getElementById("sorteado").textContent="–"; };
+  }
+}
+function carregarPainel(){
+  var alvo=document.getElementById("painelDados");
+  api({acao:"resumo"}).then(function(r){
+    if(!r || !r.jornadas){ alvo.innerHTML='<div class="msg err">Não foi possível ler a planilha. Confira o endereço em backendUrl e se o script foi implantado com acesso para "Qualquer pessoa".</div>'; return; }
+    var pct=function(v){ return v==null?"–":Math.round(v*100)+"%"; }, num=function(v,d){ return v==null?"–":v.toFixed(d); };
+    var linhas=JORNADAS.map(function(j){ var x=r.jornadas[j]||{}; return '<tr><td>'+j+' · '+NOMES_JORNADA[j]+'</td><td>'+(x.entraram||0)+'</td><td>'+(x.responderam||0)+'</td><td>'+num(x.satisfacao,1)+'</td><td>'+num(x.esforco,1)+'</td><td>'+pct(x.sabe_proximo)+'</td><td>'+pct(x.tentaria)+'</td><td>'+pct(x.concluiu)+'</td><td>'+num(x.tentativas,1)+'</td></tr>'; }).join("");
+    alvo.innerHTML='<table><thead><tr><th>Jornada</th><th>Entraram</th><th>Responderam</th><th>Nota (0–10)</th><th>Esforço (1–7)</th><th>Sabe o próximo passo</th><th>Voaria de novo</th><th>Resgatou a mala</th><th>Tentativas</th></tr></thead><tbody>'+linhas+'</tbody></table>';
+    var pal=document.createElement("p"); pal.className="muted"; pal.style.marginTop="10px";
+    pal.textContent="Palavras mais citadas: "+JORNADAS.map(function(j){ var x=r.jornadas[j]||{}; return j+": "+((x.palavras||[]).join(", ")||"–"); }).join(" · ");
+    alvo.appendChild(pal);
+  });
+}
+function sortear(){
+  var alvo=document.getElementById("sorteado"), btn=document.getElementById("sortear");
+  btn.disabled=true; alvo.textContent="...";
+  api({acao:"resumo"}).then(function(r){
+    var ja=[]; try{ ja=JSON.parse(localStorage.getItem("dc_sorteados")||"[]"); }catch(e){}
+    var lista=((r&&r.sorteio)||[]).filter(function(p){ return ja.indexOf(p.numero)<0; });
+    if(!lista.length){ alvo.innerHTML='<small>Nenhum número disponível para sortear.</small>'; btn.disabled=false; return; }
+    var escolhido=lista[Math.floor(Math.random()*lista.length)], giros=0;
+    (function rolar(){
+      var x=lista[Math.floor(Math.random()*lista.length)];
+      alvo.textContent=numeroSorte(x.numero);
+      if(++giros<22){ setTimeout(rolar, 50+giros*6); return; }
+      ja.push(escolhido.numero); try{ localStorage.setItem("dc_sorteados",JSON.stringify(ja)); }catch(e){}
+      alvo.innerHTML=numeroSorte(escolhido.numero)+'<small>'+esc(escolhido.nome)+'</small>';
+      btn.disabled=false; confete();
+    })();
+  });
+}
+
+/* ==========================================================
+   RELÓGIO COMUM E INÍCIO
+   ========================================================== */
+setInterval(function(){
+  if(modoFacilitador || !S || !S.inicio || S.tela==="pesquisa" || S.tela==="fim") return;
+  if(agora()-S.inicio >= CONFIG.minutosDeJogo*60000){ if(!S.fimFluxo){ S.fimFluxo=agora(); } irPara("pesquisa"); }
+},1000);
+setInterval(function(){ if(S && S.respostas && !S.enviado) enviarResultado(); },15000);
+
+window.addEventListener("hashchange",function(){
+  var h=(location.hash||"").replace("#","");
+  if(h==="facilitador" || h==="reiniciar"){ limparTimers(); app.classList.remove("wide"); iniciar(); }
+});
+function iniciar(){
+  var h=(location.hash||"").replace("#","");
+  if(h==="facilitador"){
+    modoFacilitador=true; S=carregar()||novoEstado();
+    jogoEl.hidden=true; objetivoEl.hidden=true; abrirPainel(null); painel.className="fac"; npcHead.innerHTML="";
+    telaFacilitador(); return;
+  }
+  modoFacilitador=false;
+  if(h==="reiniciar"){ try{localStorage.removeItem(CHAVE);}catch(e){} location.hash=""; }
+  S=carregar()||novoEstado();
+  if(!S.jornada || !S.inicio || S.avatar==null){
+    var j=S.teste?S.jornada:null, t=S.teste, nome=S.nome, emb=S.tela!=="abertura";
+    S=novoEstado(); S.jornada=j; S.teste=t; S.nome=nome;
+    if(emb){ S.tela="inicio"; TELAS.inicio(); } else TELAS.abertura();
+    return;
+  }
+  if(S.respostas && !S.enviado) enviarResultado();
+  entrarNoTerminal();
+  var tela=TELAS[S.tela]?S.tela:(S.jornada+"1");
+  if(S.tela!=="pesquisa" && S.tela!=="fim" && agora()-S.inicio>=CONFIG.minutosDeJogo*60000) tela="pesquisa";
+  irPara(tela);
+}
+iniciar();
+</script>
+
+</body></html>
